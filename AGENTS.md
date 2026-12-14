@@ -331,6 +331,17 @@ Posts are co-written, not generated in one go:
 - **Independent review before the PR.** Have a different model (Codex, say) review the whole post against the code and the measurements it quotes, reporting findings without committing. It catches what the author can't: in `0075` it found a bug in our own benchmark (repeated ids) that had inflated a figure. Apply the findings Villoro agrees with as one uncommitted round.
 - **Previewing and releasing a draft:** a post with `draft: true` has a page at its normal URL (`/blog/<slug>/`) in `npm run dev` and in Netlify deploy/branch previews (`SHOW_DRAFTS`, `src/lib/drafts.ts`, true when Netlify's `CONTEXT` is `deploy-preview` or `branch-deploy`), so it can be checked live before it is published. That page is `noindex`, shows a "Draft — not published" banner under the hero, and exists nowhere else: not in the home page (except in `npm run dev`, where its card shows with a "Draft" chip, `getPostsToList()`), listings, tags, categories, related posts, RSS, the sitemap or `search.json`. On the live site (`CONTEXT=production`), in CI and in a plain local `npm run build` it has no page at all. To release: rename `9999-*.mdx` to the next number, keep `draft: true` while you check the page in the PR's deploy preview, remove it to publish, and bump `package.json` (`npm version patch --no-git-tag-version`) in the PR.
 
+### Releasing a post
+
+The checklist from past releases (`0075` in #448 is a good example):
+
+1. Rename `9999-*.mdx` to the next number, and check the `slug`.
+2. Set `date` to the publish day (`writing_date` keeps the day drafting started), and `draft: false`.
+3. Remove the author-notes `{/* */}` comment and any `TODO` left from drafting.
+4. **Title casing:** the posts are split (32 in Title Case, 35 in sentence case, December 2026), so don't pick one yourself. Show both forms and let Villoro choose.
+5. **"Most read" card** (`highlight: true`, only one post has it): ask whether to move it. In #448 it moved to the post published just before the new one.
+6. Bump the version (`npm version patch --no-git-tag-version`) and check the page in the PR's deploy preview.
+
 ### Hero image
 
 - Propose a prompt in the style of the recent hero images (`0073`, `0074`): photorealistic, one playful visual metaphor for the thesis, wide 16:9. Short text in the image is fine (the SQL tree of `0073` has it). Offering three scenes plus one left to the generator works well.
