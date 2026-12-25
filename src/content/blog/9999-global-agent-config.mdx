@@ -99,6 +99,8 @@ link() {   # link <file in the repo> <where the tool looks for it>
 
 link "$REPO/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$REPO/AGENTS.md" "$HOME/.codex/AGENTS.md"
+link "$REPO/ABOUT.md"  "$HOME/.claude/ABOUT.md"      # AGENTS.md has a link to it
+link "$REPO/ABOUT.md"  "$HOME/.codex/ABOUT.md"
 
 for skill in "$REPO"/skills/*/; do
     skill="${skill%/}"
@@ -261,7 +263,7 @@ They look obvious, but each one is there because an agent did the opposite.
 
 ## A new computer
 
-The script that prepares my computers clones this repo and runs the installer, so a new machine has my rules as soon as it can access <FancyLink linkText="GitHub" url="https://github.com/" dark="true"/>. It also updates it. If you don't do that, a computer keeps the old rules forever, and you don't notice.
+The script that prepares my computers clones this repo and runs the installer, so a new machine has my rules after I log in to <FancyLink linkText="GitHub" url="https://github.com/" dark="true"/> and run that step. It also updates it. If you don't do that, a computer keeps the old rules forever, and you don't notice.
 
 {/* TODO Villoro: link to the workstation post here once it is published. */}
 
