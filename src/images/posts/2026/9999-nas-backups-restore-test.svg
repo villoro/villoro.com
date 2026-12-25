@@ -1,0 +1,68 @@
+<svg viewBox="0 0 1600 560" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The restore test</title>
+  <desc id="d">The test downloads the last snapshot, loads each dump in a temporary database, counts its tables and drops it, and compares the checksum of each document.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="560" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The restore test</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">53 seconds, and the real databases are never touched</text>
+  <rect x="60" y="270" width="270" height="120" rx="12" class="b" stroke-width="2.5"/>
+  <text x="195.0" y="327" text-anchor="middle" font-size="22" font-weight="700" class="bt">Cloud storage</text>
+  <text x="195.0" y="353" text-anchor="middle" font-size="18" font-weight="400" class="bt">the last snapshot</text>
+  <polyline points="332,330 397,330" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="400" y="270" width="250" height="120" rx="12" class="box" stroke-width="2.5"/>
+  <text x="525.0" y="327" text-anchor="middle" font-size="22" font-weight="700" class="txt">Restore</text>
+  <text x="525.0" y="353" text-anchor="middle" font-size="18" font-weight="400" class="mut">to a temporary folder</text>
+  <polyline points="652,310 700,310 700,215 757,215" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="652,350 700,350 700,445 757,445" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="760" y="155" width="390" height="120" rx="12" class="box" stroke-width="2.5"/>
+  <text x="955.0" y="199" text-anchor="middle" font-size="22" font-weight="700" class="txt">Load each database</text>
+  <text x="955.0" y="225" text-anchor="middle" font-size="18" font-weight="400" class="mut">with another name, count</text>
+  <text x="955.0" y="251" text-anchor="middle" font-size="18" font-weight="400" class="mut">its tables, and delete it</text>
+  <rect x="760" y="385" width="390" height="120" rx="12" class="box" stroke-width="2.5"/>
+  <text x="955.0" y="429" text-anchor="middle" font-size="22" font-weight="700" class="txt">Check each document</text>
+  <text x="955.0" y="455" text-anchor="middle" font-size="18" font-weight="400" class="mut">its checksum must be the</text>
+  <text x="955.0" y="481" text-anchor="middle" font-size="18" font-weight="400" class="mut">one in the export</text>
+  <polyline points="1152,215 1217,215" fill="none" class="gnl" stroke-width="2.5" marker-end="url(#gnl)"/>
+  <polyline points="1152,445 1217,445" fill="none" class="gnl" stroke-width="2.5" marker-end="url(#gnl)"/>
+  <rect x="1220" y="155" width="320" height="120" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1380.0" y="212" text-anchor="middle" font-size="26" font-weight="700" class="gt">7 of 7</text>
+  <text x="1380.0" y="240" text-anchor="middle" font-size="20" font-weight="400" class="gt">databases restored</text>
+  <rect x="1220" y="385" width="320" height="120" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1380.0" y="442" text-anchor="middle" font-size="26" font-weight="700" class="gt">1,807 of 1,807</text>
+  <text x="1380.0" y="470" text-anchor="middle" font-size="20" font-weight="400" class="gt">documents intact</text>
+</svg>
