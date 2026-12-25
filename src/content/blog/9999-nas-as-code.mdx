@@ -2,7 +2,7 @@
 slug: nas-as-code
 title: My NAS Is a Git Repo
 meta_title: How I manage my home NAS as code, from a git repo
-description: How I replaced the closed system of my NAS with OpenMediaVault and a git repo. The layout, the idempotent host scripts, a deploy script of 33 lines, what CI can check without a build, and what is still manual.
+description: How I replaced the closed system of my NAS with OpenMediaVault and a git repo. The layout, host scripts that can run again, a deploy script of 33 lines, app settings through their API, what CI can check without a build, and what is still manual.
 date: 2026-12-25
 writing_date: 2026-12-25
 category: cloud_devops
@@ -10,16 +10,20 @@ tags: [NAS, Docker, Git, Automation]
 draft: true
 ---
 
-{/* Author notes. Sources: vnas README, docs/history.md, docs/os.md, bootstrap.sh, scripts/deploy.sh, ci.yml, git log (counts from 2026-12-25). */}
+<script type="module" src="/js/posts/9999-nas-as-code.js"></script>
 
-> [!info]
-> Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I threw that setup away and what I have now.
+{/* Author notes. Sources: vnas README, docs/history.md, docs/os.md, bootstrap.sh, scripts/deploy.sh, ci.yml, git log and GitHub (counts from 2026-12-25). */}
 
-## The problem with my old NAS
+> [!info] Two years later
+> Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I threw that setup away, and what I have now.
 
-My previous post was a long list of steps: click here, install this app, change that setting. I wrote it "as a personal reference in case I need to reinstall". When I had to do it, I saw the problem: **a list of clicks is not a backup of a server.**
+## A list of clicks is not a backup
 
-The system that comes with the NAS (TOS) also gave me problems:
+My previous post was a long list of steps: click here, install this app, change that setting. I wrote it "as a personal reference in case I need to reinstall".
+
+When I had to do it, I saw the problem. The post says where to click, but not always why, and nothing tells me if I forgot a step. **A list of clicks is not a backup of a server.**
+
+The system that comes with the NAS (TOS) gave me other problems:
 
 * SSH stopped working, and I couldn't fix it after many attempts.
 * Plex couldn't reach the internet, so I couldn't link the server to my account.
@@ -27,20 +31,25 @@ The system that comes with the NAS (TOS) also gave me problems:
 
 So I installed <FancyLink linkText="OpenMediaVault" url="https://www.openmediavault.org/"/> (Debian with a web UI) and put everything else in a git repo.
 
+![Where the setup lives, before and now](../../images/posts/2026/9999-nas-as-code-before-after.svg)
+
 > [!abstract]
-> A home server should be rebuilt from a repo and a backup, not from memory. **The NAS only does `git pull` and runs what is there.**
+> A home server should be rebuilt from **a repo and a backup**, not from memory. The repo says how everything is set up, the backup has the data, and the NAS only does `git pull` and runs what is there.
 
 ## Why OpenMediaVault
 
 | Option | Why not (or why yes) |
-| --- | :--- |
+| :--- | :--- |
 | TOS | The problems above |
-| TrueNAS SCALE | Built around ZFS. With two disks that means a mirror, with both disks always spinning |
-| Unraid | Very polished, but paid and not open source |
-| Debian alone | The most flexible, but I would have to build shares and disk management by hand |
+| <FancyLink linkText="TrueNAS" url="https://www.truenas.com/"/> | Built around ZFS. With two disks that means a mirror, with both disks always spinning |
+| <FancyLink linkText="Unraid" url="https://unraid.net/"/> | Very polished, but paid and not open source |
+| <FancyLink linkText="Debian" url="https://www.debian.org/"/> alone | The most flexible, but I would have to build shares and disk management by hand |
 | **OpenMediaVault** | Debian, light and open source, with a web UI for the basic things |
 
 What I like the most is that **it is just Debian**. If one day I don't want it, the repo works almost the same on a normal server.
+
+> [!note] Who owns each setting
+> OpenMediaVault keeps its settings in its own database and writes the files of the system from it. If you edit one of those files by hand, it will replace your change one day. So for the things it manages, like SSH and its web page, my scripts use its own commands (`omv-rpc` and `omv-salt`), and not the files.
 
 ## The layout
 
@@ -60,11 +69,18 @@ vnas/
         └── README.md          # optional
 ```
 
-There are two parts, and they work in a different way: **the host** (disks, users, Docker, timers) and **the stacks** (the containers).
+There are two parts, and they work in a different way:
+
+| | The host | The stacks |
+| :--- | :--- | :--- |
+| What | Disks, users, Docker, backups, timers | The apps, in containers |
+| How many | 15 steps | 14 folders, 12 of them with containers |
+| Changes | Rarely | Often |
+| Command | `bootstrap.sh --only 60` | `deploy.sh paperless` |
 
 ## The host: small steps you can run again
 
-Everything on the host is a numbered script: `20-ssd.sh`, `30-docker.sh`, `40-tailscale.sh`, `60-backup.sh`, and so on. There are 15. `bootstrap.sh` runs all of them in order, or only some:
+Everything on the host is a numbered script: `20-ssd.sh`, `30-docker.sh`, `40-tailscale.sh`, `60-backup.sh`, and so on. `bootstrap.sh` runs all of them in order, or only some:
 
 ```bash
 ./bootstrap.sh --dry-run      # list the steps, change nothing
@@ -72,20 +88,26 @@ Everything on the host is a numbered script: `20-ssd.sh`, `30-docker.sh`, `40-ta
 ./bootstrap.sh                # everything
 ```
 
-The important rule is that **every step is idempotent**: running it again leaves the NAS in the same state. This way, "install" and "update" are the same command.
+The important rule is that **every step is idempotent**: running it again leaves the NAS in the same state. This way "install" and "update" are the same command, and I use it all the time. A script that only runs the day you install the server is never tested.
 
-I thought about Ansible. For one machine, I prefer bash: there is nothing to install and anybody can read it. With 5 servers I would choose Ansible.
+I thought about <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>. For one machine I prefer bash: there is nothing to install and anybody can read it. With 5 servers I would choose Ansible.
 
 {/* TODO Villoro: the Ansible comparison is mine, it isn't in the vnas docs. Do you agree with it? */}
 
-> [!warning] Formatting disks
-> The scripts that format a disk need a variable (`FORMAT_SSD=yes` or `FORMAT_HDD=yes`) that is only used the first time. Without it, they only mount the disks they know. You don't want "run it again, it's safe" and "it formats the disks" in the same script without a clear barrier.
+> [!danger] Formatting disks
+> "Run it again, it's safe" and "it formats the disks" can't be in the same script without a clear barrier. The scripts that format a disk need a variable (`FORMAT_SSD=yes` or `FORMAT_HDD=yes`) that is only used the first time. Without it, they only mount the disks that they already know.
 
 ## The stacks: one deploy script
 
 ![From a pull request to a running container](../../images/posts/2026/9999-nas-as-code-deploy.svg)
 
-There is only one way to deploy, and it is a script of 33 lines. This is the core:
+There is only one way to deploy, and it is a script of 33 lines. I run it from my computer after merging:
+
+```bash
+ssh vnas /opt/vnas/scripts/deploy.sh paperless
+```
+
+This is the core:
 
 ```bash
 git pull --ff-only
@@ -94,47 +116,108 @@ cmd="docker compose -f $dir/compose.yaml up -d --build --wait --remove-orphans"
 sops exec-env "$dir/secrets.sops.env" "$cmd"
 ```
 
-I run it from my computer after merging:
+Each part is there for a reason:
 
-```bash
-ssh root@vnas /opt/vnas/scripts/deploy.sh paperless
-```
+| Part | What I get |
+| :--- | :--- |
+| `git pull --ff-only` | The deploy stops if the NAS has commits that aren't in `main` and the two histories are different |
+| `--wait` | It returns when the <FancyLink linkText="healthchecks" url="https://docs.docker.com/reference/cli/docker/compose/up/"/> pass. If the command ends well, the app is answering, and not only started |
+| `--remove-orphans` | A container that I delete from the file also disappears from the NAS |
+| `sops exec-env` | The passwords go to Docker as environment variables. There is no `.env` file on the disk (<FancyLink linkText="SOPS" url="https://getsops.io/"/>) |
+| `post-deploy.sh` | The settings that an app only accepts through its UI or its API |
 
-Three details do most of the work:
+{/* TODO Villoro: link to the SOPS post here once it is published. */}
 
-* **`--wait`** returns when the healthchecks pass. So if the command ends well, the app is answering, and not only started.
-* **`sops exec-env`** gives the passwords to Docker as environment variables. There is no `.env` file on the disk.
-* **`post-deploy.sh`** is for the settings that an app only accepts through its UI or its API.
+> [!warning] Waiting is as good as your healthcheck
+> Without a healthcheck, `--wait` only waits until the container is running. An app that starts, fails to connect to the database and keeps retrying would look like a good deploy.
 
 ### The settings that aren't in a file
 
-I think this last one makes the biggest difference. Many apps keep their configuration in a database, and you change it by clicking. If I stop there, the repo has the container but not the app I use.
+I think this makes the biggest difference. Many apps keep their configuration in a database, and you change it by clicking.
 
-So for those apps, `post-deploy.sh` calls the API and leaves the settings as the repo says. It runs in every deploy, which has a side effect I like: **if I change something in the UI to try it, the next deploy puts it back.** To keep a change, I have to commit it.
+> [!failure] Problem: the repo has the container, but not the app I use
+> With only the `compose.yaml`, a new NAS would have all the apps running and none of them set up. The clicks would be back.
+
+> [!success] Fix: the settings go through the API, in every deploy
+> For those apps, `post-deploy.sh` calls the API and leaves the settings as the repo says. I still use the UI to look for the setting that I need. Then I write it in the script.
+
+It has a side effect that I like:
+
+![The repo wins](../../images/posts/2026/9999-nas-as-code-settings.svg)
+
+If I change one of those settings in the UI to try it, **the next deploy puts it back**. To keep a change, I have to commit it, and then I also have to write why.
+
+<Accordion title="A post-deploy.sh, in code">
+
+The pattern is always the same: read the current settings, change only what the repo decides, and write them only if something is different. This is a simplified one, for an app with a JSON API:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+API="http://127.0.0.1:8080/api/settings"
+AUTH="X-Api-Key: ${APP_API_KEY:?}"        # from sops exec-env
+
+current="$(curl -fsS -H "$AUTH" "$API")"
+wanted="$(jq '.language = "en" | .checkForUpdates = false' <<< "$current")"
+
+if [[ "$(jq -S . <<< "$current")" == "$(jq -S . <<< "$wanted")" ]]; then
+    echo "settings: nothing to change"
+else
+    curl -fsS -X PUT -H "$AUTH" -H 'Content-Type: application/json' -d "$wanted" "$API" > /dev/null
+    echo "settings: updated"
+fi
+```
+
+Starting from the current settings is important. If you send only your two values, some APIs reset all the others.
+
+</Accordion>
 
 ## CI for a repo without a build
 
 There is nothing to compile here, but there is a lot to check. Every PR runs:
 
 | Check | What it avoids |
-| --- | :--- |
+| :--- | :--- |
 | Secrets | A `.env` file, or a value in the secrets files, without encryption |
 | Version pins | Two images that must have the same version, with different ones |
-| `shellcheck` | The typical bash mistakes, in about 2,000 lines of scripts |
+| <FancyLink linkText="ShellCheck" url="https://www.shellcheck.net/"/> | The typical bash mistakes, in about 2,000 lines of scripts |
 | `docker compose config` | A broken `compose.yaml` |
 | Python tests | Bugs in the few scripts that have real logic |
 
-All together takes about 15 seconds. **It doesn't prove that a deploy will work**, but it finds the silly mistakes before they reach the NAS.
+> [!success] Less than 20 seconds
+> The last 30 runs took between 9 and 19 seconds. It's fast enough to never think about skipping it.
 
-Images are always pinned to a version, never `latest`. Once a month, Dependabot opens PRs with the new ones. A few are by hand, like the major versions of Postgres. I prefer this to tools that update containers by themselves, like Watchtower. When something stops working, the first question is "what changed?", and the answer is in `git log`.
+**It doesn't prove that a deploy will work**, but it finds the silly mistakes before they reach the NAS.
+
+### Pinned versions
+
+Images always have a version, never `latest`:
+
+```yaml
+image: postgres:17.12     # yes
+# image: postgres:latest    # no: which one is it today?
+```
+
+Once a month, <FancyLink linkText="Dependabot" url="https://docs.github.com/en/code-security/dependabot" company="github" dark="true"/> opens PRs with the new ones. The major versions of Postgres are the exception: I do them by hand, because they need a dump and a restore.
+
+I prefer this to a tool that updates the containers by itself. When something stops working, the first question is "what changed?", and the answer is in `git log`.
 
 ## Decisions are also in the repo
 
-There are more lines of documentation than of bash: 2,859 of Markdown and 2,055 of scripts. Most of it explains **why**: what I chose, what I discarded and what I accepted in exchange.
+There are more lines of documentation than of bash: 2,861 of Markdown and 2,055 of scripts. Most of it explains **why**: what I chose, what I discarded and what I accepted in exchange.
 
-This is useful for me in six months, but also for AI agents. Most of this repo was written with them: 137 merged PRs in 13 days. An agent that starts a new session knows nothing about my NAS. If the reason isn't written, it will propose again the thing I already tried.
+This is an example of one of those decisions, shortened:
 
-{/* TODO Villoro: 137 is the count of merged PRs opened from your account between 2026-12-13 and 2026-12-25 (plus 4 from Dependabot). OK to publish it, and to say that most were written with agents? */}
+> [!quote] docs/postgres.md
+> **Decision:** one small Postgres holds the databases of every app. **Why:** one thing to back up, less memory, and SQLite grew to 9.4 GB. **Accepted:** if it's down, the apps that use it are down, and they all share the same major version.
+
+It's useful for me in six months, and it's even more useful for AI agents. Most of this repo was written with them. An agent that starts a new session knows nothing about my NAS. **If the reason isn't written, it will propose again the thing I already tried.**
+
+<canvas id="prs-per-day" style="width:100%;height:320px;" role="img" aria-label="Merged pull requests per day in December 2026: 5 on the 13th, none from the 14th to the 17th, then 19, 32, 17, 11, 17, 7, 25 and 9 from the 18th to the 25th">Merged pull requests per day: 5 on the first day, and between 7 and 32 per day from December 18 to 25.</canvas>
+
+These are 142 merged pull requests in 13 days, and in 4 of those days there were none. Agents wrote most of the changes, and the pull requests are how I follow them.
+
+{/* TODO Villoro: 142 merged PRs between 2026-12-13 and 2026-12-25, 4 or 5 of them from Dependabot. OK to publish it, and to say that most were written with agents? */}
 
 The rules for agents are short. These are the ones that matter more:
 
@@ -143,16 +226,21 @@ The rules for agents are short. These are the ones that matter more:
 * Don't wake the hard drives outside their hours.
 * Don't run anything on the real NAS unless I ask for it.
 
+I wrote more about this in <FancyLink linkText="A Multi-Agent Setup That Learns" url="https://villoro.com/blog/multi-agent-setup/" dark="true"/>.
+
 ## What is still manual
 
 I don't want to pretend that everything is automatic. This is what the repo doesn't do:
 
-* **Installing the system.** A USB stick and a screen, following a document.
-* **The encryption key.** I keep it in KeePass and copy it by hand. This is on purpose.
-* **Some OpenMediaVault settings**, like the network and the system updates. Its database owns them.
-* **Deploying.** Merging a PR doesn't deploy it. I like deciding when.
+| Manual step | Why |
+| :--- | :--- |
+| Installing the system | A USB stick and a screen, following a document. It's once every few years |
+| The encryption key | I keep it in KeePass and copy it by hand. This is on purpose: it opens everything else |
+| Some OpenMediaVault settings | The network and the system updates. Its database owns them |
+| Deploying | Merging a PR doesn't deploy it. I like deciding when |
 
-And one honest limit: **I haven't rebuilt the NAS from zero with this repo yet.** I run the steps one by one all the time, and I tested restoring the databases from the backup. But the full exercise is pending.
+> [!question] Would it really work from zero?
+> I don't know yet. I run the steps one by one all the time, and I tested restoring the databases and the documents from the backup. But I haven't rebuilt the whole NAS with this repo, so **that part is a plan and not a fact**.
 
 {/* TODO Villoro: true as far as I know (docs/storage.md mentions the restore test, nothing mentions a full rebuild). Confirm. */}
 
@@ -162,7 +250,29 @@ It took 13 days, much more than clicking. In exchange:
 
 * I know what runs and why.
 * Trying something is a branch, and removing it is a revert (the data it wrote is another story).
-* Any computer of mine (or an agent) can work on it with the same rules.
+* Any computer of mine, or an agent, can work on it with the same rules.
 * If the system disk dies, the commands to rebuild the NAS are written down.
 
-**If you only want Plex and a shared folder, don't do this.** The system that comes with the NAS is enough. But if you already have 5 containers and you are afraid to touch them, I think a repo is the best next step. You can start with one folder with one `compose.yaml`.
+> [!important] When it isn't
+> **If you only want Plex and a shared folder, don't do this.** The system that comes with the NAS is enough, and it's much less work.
+
+## Conclusion
+
+A server that you set up by clicking works well until the day you have to do it again. A repo saves some work, but what I value the most is having **one place where the current state is written, with the reasons**.
+
+> [!tip] How to start
+> You don't need 15 scripts. Create a repo with one folder and one `compose.yaml`, and deploy that app only from there. Then move the next one. After three or four you will want the deploy script.
+
+## Appendix: the numbers
+
+All the counts are from 2026-12-25, the 13th day of the project.
+
+| What | Count |
+| :--- | ---: |
+| Lines of Markdown | 2,861 |
+| Lines of bash | 2,055 |
+| Lines of Python | 1,850 |
+| Lines of YAML | 867 |
+| Stacks with containers | 12 |
+| Merged pull requests | 142 |
+| Time of CI, last 30 runs | 9 to 19 s |

@@ -1,0 +1,83 @@
+<svg viewBox="0 0 1600 760" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Where the setup lives</title>
+  <desc id="d">Before: I click in a web interface and the setup only exists inside the NAS. Now: the repo has the setup, the backup has the data, and both rebuild the NAS.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="760" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Where the setup lives</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the day the NAS breaks, only one of these two can be repeated</text>
+  <text x="60" y="165" text-anchor="start" font-size="28" font-weight="700" class="txt">Before</text>
+  <rect x="60" y="190" width="220" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="170.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Me</text>
+  <text x="170.0" y="263" text-anchor="middle" font-size="18" font-weight="400" class="mut">clicking</text>
+  <polyline points="282,240 357,240" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="360" y="190" width="300" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="510.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Web interface</text>
+  <text x="510.0" y="263" text-anchor="middle" font-size="18" font-weight="400" class="mut">of the NAS</text>
+  <polyline points="662,240 737,240" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="740" y="190" width="330" height="100" rx="12" class="a" stroke-width="2.5"/>
+  <text x="905.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="at">NAS</text>
+  <text x="905.0" y="263" text-anchor="middle" font-size="18" font-weight="400" class="at">the setup is only here</text>
+  <polyline points="1072,240 1147,240" fill="none" class="rln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#rln)"/>
+  <rect x="1150" y="190" width="390" height="100" rx="12" class="r" stroke-width="2.5"/>
+  <text x="1345.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="rt">If it breaks</text>
+  <text x="1345.0" y="263" text-anchor="middle" font-size="18" font-weight="400" class="rt">start again, from memory</text>
+  <text x="60" y="385" text-anchor="start" font-size="28" font-weight="700" class="txt">Now</text>
+  <rect x="60" y="410" width="220" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="170.0" y="457" text-anchor="middle" font-size="22" font-weight="700" class="txt">Me, or an agent</text>
+  <text x="170.0" y="483" text-anchor="middle" font-size="18" font-weight="400" class="mut">pull requests</text>
+  <polyline points="282,460 357,460" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="360" y="410" width="300" height="100" rx="12" class="b" stroke-width="2.5"/>
+  <text x="510.0" y="457" text-anchor="middle" font-size="22" font-weight="700" class="bt">Git repo</text>
+  <text x="510.0" y="483" text-anchor="middle" font-size="18" font-weight="400" class="bt">how everything is set up</text>
+  <polyline points="662,460 737,460" fill="none" class="bln" stroke-width="2.5" marker-end="url(#bln)"/>
+  <rect x="740" y="410" width="330" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="905.0" y="457" text-anchor="middle" font-size="22" font-weight="700" class="txt">NAS</text>
+  <text x="905.0" y="483" text-anchor="middle" font-size="18" font-weight="400" class="mut">runs what the repo says</text>
+  <polyline points="1072,460 1147,460" fill="none" class="gnl" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gnl)"/>
+  <rect x="1150" y="410" width="390" height="100" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1345.0" y="457" text-anchor="middle" font-size="22" font-weight="700" class="gt">If it breaks</text>
+  <text x="1345.0" y="483" text-anchor="middle" font-size="18" font-weight="400" class="gt">bootstrap, restore, deploy</text>
+  <rect x="740" y="600" width="330" height="90" rx="12" class="b" stroke-width="2.5"/>
+  <text x="905.0" y="642" text-anchor="middle" font-size="22" font-weight="700" class="bt">Encrypted backup</text>
+  <text x="905.0" y="668" text-anchor="middle" font-size="18" font-weight="400" class="bt">databases and documents</text>
+  <polyline points="905,512 905,597" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="1072,645 1345,645 1345,513" fill="none" class="gnl" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gnl)"/>
+  <polyline points="510,512 510,720 1420,720 1420,513" fill="none" class="gnl" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gnl)"/>
+  <text x="1210" y="632" text-anchor="middle" font-size="19" font-weight="400" class="gt">the data</text>
+  <text x="620" y="707" text-anchor="middle" font-size="19" font-weight="400" class="gt">the setup</text>
+</svg>
