@@ -1,0 +1,229 @@
+---
+slug: home-server-alerts
+title: A Server Can't Tell You It Is Dead
+meta_title: Alerts for a home server with Healthchecks.io
+description: The alert that matters most is the one you get when nothing arrives. How I monitor a home server with Healthchecks.io, a small wrapper for systemd timers and one health script, and the false alarms I had to remove.
+date: 2026-12-25
+writing_date: 2026-12-25
+category: cloud_devops
+tags: [NAS, Monitoring, Linux, Automation]
+draft: true
+---
+
+{/* Author notes. Sources: vnas stacks/alerts (README, checks.json), scripts/hc.sh, scripts/health.sh, PRs #84, #92, #100, #112, and the journal of vnas-health. */}
+
+## Silence is not good news
+
+My home server runs a backup every morning. The easy way to monitor it is to send an e-mail when it fails, and it has a big hole: **if the server is off, there is no e-mail.** The same happens if the internet is down, or if somebody disables the timer and forgets it.
+
+In all those cases you get the same as when everything is fine: nothing.
+
+> [!abstract]
+> A server can report all its problems, except the worst one. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.** The rest of the work is to remove the alerts that don't need an action, because those are the ones that teach you to ignore the others.
+
+This is called a <FancyLink linkText="dead man's switch" url="https://en.wikipedia.org/wiki/Dead_man%27s_switch" dark="true"/>, like the one in trains, that stops them if the driver releases the handle.
+
+![The alert has to come from outside](../../images/posts/2026/9999-alerts-dead-man-switch.svg)
+
+## Healthchecks.io
+
+<FancyLink linkText="Healthchecks.io" url="https://healthchecks.io/"/> does exactly this. You create a check with a schedule and a **grace time**, and it gives you a URL. Your job calls the URL when it finishes. If the call doesn't arrive in time, you get an e-mail.
+
+```bash
+curl -fsS -m 10 --retry 5 https://hc-ping.com/your-uuid
+```
+
+It's open source, and the <FancyLink linkText="free plan" url="https://healthchecks.io/pricing/"/> has 20 checks.
+
+> [!warning] Don't host it on the same server
+> You can host it yourself, but not on the server that you want to monitor. When that one dies, the alerts die with it.
+
+These are four possible days of my offsite backup:
+
+![Four days of the same job](../../images/posts/2026/9999-alerts-grace-time.svg)
+
+The first two would also work with a normal e-mail. **The last two are the reason to use this.** A job that hangs doesn't fail, and a job that never starts doesn't run any code that could alert you.
+
+### My checks
+
+| Check | When | Fails if |
+| :--- | :--- | :--- |
+| Health of the NAS | Every 15 min | Something is wrong, or 45 min of silence |
+| UPS | On each event, and every 15 min | There is a power cut, or the battery is low |
+| Offsite backup | 09:30 | It fails, or hasn't finished by 12:30 |
+| Daily copy | 10:00 | It fails, or hasn't finished by 16:00 |
+| Data pipeline | Every hour | A flow fails, or 30 min of delay |
+| 4 small jobs | Once or twice a day | They fail or don't finish |
+
+> [!tip] How long should the grace time be?
+> Longer than the worst normal day, not than the usual one. My daily copy takes less than a minute on most days, but it needed more than 4 hours on the day with the most new files. With 6 hours, I haven't had a false alarm.
+
+The checks are in a JSON file in the repo, and a script creates them with <FancyLink linkText="the API" url="https://healthchecks.io/docs/api/"/>. I never create one by hand.
+
+<Accordion title="Creating the checks from the repo, in code">
+
+```json
+[
+  {"slug": "health",  "name": "NAS health",     "timeout": 900, "grace": 1800},
+  {"slug": "offsite", "name": "Offsite backup", "schedule": "30 9 * * *", "grace": 10800}
+]
+```
+
+This is a short version. The API has a `unique` field: with it, the same call creates the check the first time and updates it later.
+
+```bash
+jq -c '.[]' checks.json | while read -r check; do
+    jq -c '. + {tz: "Europe/Andorra", channels: "*", unique: ["slug"]}
+           | if .schedule then . else del(.tz) end' <<< "$check" \
+      | curl -fsS -H "X-Api-Key: ${HC_API_KEY:?}" --json @- https://healthchecks.io/api/v3/checks/ \
+      | jq -r '"\(.slug): \(.status)"'
+done
+```
+
+A check with `timeout` expects a message every N seconds. One with `schedule` uses the format of <FancyLink linkText="cron" url="https://crontab.guru/" company="crontab"/>.
+
+</Accordion>
+
+## One wrapper for every job
+
+I didn't want to add `curl` calls to each script. So there is one wrapper, and the <FancyLink linkText="systemd" url="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" company="systemd"/> services run their command through it:
+
+```ini
+[Service]
+Type=oneshot
+ExecStart=/opt/vnas/scripts/hc.sh run backup -- /opt/vnas/scripts/backup.sh
+```
+
+This is what it does, simplified:
+
+```bash
+run() {   # run <check> -- <command...>
+    local url out rc
+    url="$(url_for "$1")"; shift 2        # each check has its own URL
+    out="$(mktemp)"
+    curl -fsS -m 10 --retry 5 -o /dev/null "$url/start"
+    "$@" > "$out" 2>&1
+    rc=$?
+    cat "$out"                            # the log also goes to the journal
+    tail -n 100 "$out" \
+        | curl -fsS -m 10 --retry 5 -o /dev/null --data-binary @- "$url/$rc"
+    rm -f "$out"
+    return "$rc"
+}
+```
+
+| Call | What it gives |
+| :--- | :--- |
+| `/start` | Healthchecks measures how long the job takes, and knows when it hangs |
+| `/$rc` | The <FancyLink linkText="exit code" url="https://healthchecks.io/docs/signaling_failures/"/>: 0 is good, anything else is a failure |
+| `--data-binary` | The last 100 lines of the log. I can see what happened without connecting to the server |
+
+> [!important] The alert must not break the job
+> The script doesn't use `set -e`. If the call to Healthchecks fails, the backup continues. A problem with the alerts is not a reason to have no backup.
+
+## One script for the health of the server
+
+Not everything is a job. A disk can be almost full with all the backups working. So every 15 minutes a script looks at the whole server and sends **one** result, with the list of problems:
+
+| What | How |
+| :--- | :--- |
+| Free space, and that all the disks are mounted | `df`, `mountpoint` |
+| The health of the disks: bad sectors, wear, temperature | <FancyLink linkText="smartctl" url="https://www.smartmontools.org/"/> |
+| The temperature of the CPU | `/sys/class/thermal` |
+| The services: Docker, <FancyLink linkText="Tailscale" url="https://tailscale.com/"/>, Samba, SSH | `systemctl is-active` |
+| Every container is running, and not unhealthy for a long time | `docker inspect` |
+| The UPS answers | <FancyLink linkText="NUT" url="https://networkupstools.org/"/> |
+
+One check with a list is better than 20 checks. When something big fails, I get one e-mail and not ten. It also has a `--dry-run`, that prints the report without sending anything.
+
+> [!tip] Don't write the list of containers
+> The script asks Docker for all of them. When I add a new app, it's monitored from the first day. A list written by hand is right only until the next app.
+
+<Accordion title="The shape of the health script">
+
+Each check adds a line to a list. At the end, an empty list is a good result.
+
+```bash
+#!/usr/bin/env bash
+set -uo pipefail                          # no -e: one check that fails must not hide the rest
+problems=()
+
+for path in / /srv/ssd; do
+    used="$(df --output=pcent "$path" | tail -1 | tr -dc 0-9)"
+    (( used < 85 )) || problems+=("$path is at ${used}%")
+done
+
+for unit in docker tailscaled smbd ssh; do
+    systemctl is-active -q "$unit" || problems+=("service $unit is not running")
+done
+
+while read -r name state restart code; do
+    # a container that runs once, like an init, is fine if it ended well
+    [[ "$state" == exited && "$restart" == no && "$code" == 0 ]] && continue
+    [[ "$state" == running ]] || problems+=("container $name is $state")
+done < <(docker ps -aq | xargs -r docker inspect -f \
+    '{{.Name}} {{.State.Status}} {{.HostConfig.RestartPolicy.Name}} {{.State.ExitCode}}')
+
+if (( ${#problems[@]} )); then
+    printf '%s\n' "${problems[@]}"
+    exit 1
+fi
+echo "all good"
+```
+
+If it runs with the same wrapper as the jobs, the list of problems is sent with the result.
+
+</Accordion>
+
+## The false alarms
+
+Creating alerts is easy. **The hard part is to keep reading them after a month.** Each e-mail that doesn't need an action makes you trust the next one less. These are the ones I had to fix in the first days.
+
+### A container that heals itself
+
+> [!failure] Problem: an e-mail about something I can't fix
+> The healthcheck of the VPN container fails when the servers of the provider have problems. On December 23 it happened from 14:27 to 16:10. I got the e-mail, and there was nothing I could do.
+
+![A problem that fixes itself](../../images/posts/2026/9999-alerts-grace-container.svg)
+
+> [!success] Fix: give it time
+> An unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
+
+It has a price: if the VPN really breaks, I will know it about three hours later. For that container it doesn't matter. For all the others, 30 minutes is my limit.
+
+### The check that caused a problem
+
+> [!failure] Problem: my check kept the disks awake
+> The health script read the SMART data of the hard drives every 15 minutes. That kept them awake all day, and I want them asleep.
+
+> [!success] Fix: check when it's free
+> Now it only reads them in the hours when they are already working. **A check isn't free**: think about what it touches.
+
+{/* TODO Villoro: link here to the post about the hard drives once it is published: the whole story is there. */}
+
+### The planned shutdown
+
+If I turn the NAS off on purpose, I get an alert. I could automate a pause, but I accept that e-mail. It's also a small test that the alerts work.
+
+## Only when something changes
+
+Healthchecks sends an e-mail when a check goes down, and another one when it comes back. It can also send reminders, but I haven't enabled them, and I don't have a daily "all is fine".
+
+> [!question] Wouldn't a daily summary be safer?
+> I don't think so. An e-mail that is always the same is an e-mail that you stop reading. And then you don't notice the day it doesn't come, which was the only useful one. Noticing silence is the work of a machine.
+
+## What it doesn't cover
+
+* **A job that ends well and does nothing.** A backup of an empty folder returns 0. For this I have a restore test, and the backup refuses to run if a disk isn't mounted.
+* **Healthchecks.io itself.** If it's down, I'm blind. For a home server I accept it.
+* **The e-mail.** If it goes to spam, it's the same as no alert. Test it once: stop a job on purpose and wait.
+* **History and charts.** For that I use <FancyLink linkText="Beszel" url="https://beszel.dev/"/>, but only to look at it when I already know there is a problem.
+
+If you work with data pipelines, this is the same idea as in <FancyLink linkText="how to handle pipeline failures" url="https://villoro.com/blog/handling-pipeline-failures/" dark="true"/>: decide first who has to do something, and then send the message.
+
+## Conclusion
+
+The tools here are small: a free service, a wrapper of a few lines and a script with a list. What makes the difference is the question behind each alert: **if I get this e-mail, what will I do?** If the answer is "nothing", the alert is wrong.
+
+> [!tip] Start with one
+> Take the job that would hurt the most if it stopped, which is probably your backup. Create one check and add one `curl` at the end of the script. That already covers the worst case.
