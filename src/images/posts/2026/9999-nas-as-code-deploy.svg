@@ -1,0 +1,75 @@
+<svg viewBox="0 0 1600 680" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <style>
+    .card { fill: #ffffff; }
+    .ttl { fill: #3a76ff; }
+    .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .gln { stroke: #6a6e82; }
+    .zbg { fill: #f3f5fb; }
+    .box { fill: #ffffff; stroke: #a6accb; }
+    .blu { fill: #e7eeff; stroke: #3a76ff; }
+    .off { fill: #eceff7; stroke: #a6accb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl { fill: #e8eaf6; }
+      .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .gln { stroke: #9aa0b5; }
+      .zbg { fill: #23263a; }
+      .box { fill: #2f334d; stroke: #6a6e82; }
+      .blu { fill: #22356b; stroke: #3a76ff; }
+      .off { fill: #1d2033; stroke: #6a6e82; }
+    }
+  </style>
+  <defs>
+    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
+    </marker>
+    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
+    </marker>
+  </defs>
+
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="680" rx="24" class="card"/>
+  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">From a pull request to a running container</text>
+  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">No container is changed by hand on the NAS</text>
+  <rect x="60" y="190" width="330" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="225.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Pull request</text>
+  <text x="225.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">mine, an agent's</text>
+  <text x="225.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">or Dependabot's</text>
+  <rect x="460" y="190" width="330" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="625.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">CI</text>
+  <text x="625.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">secrets, pins, scripts,</text>
+  <text x="625.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">compose files</text>
+  <rect x="860" y="190" width="330" height="130" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="1025.0" y="250" text-anchor="middle" font-size="22" font-weight="700" class="txt">main</text>
+  <text x="1025.0" y="277" text-anchor="middle" font-size="18" font-weight="400" class="mut">squash merge only</text>
+  <rect x="1260" y="190" width="280" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1400.0" y="250" text-anchor="middle" font-size="22" font-weight="700" class="txt">deploy.sh</text>
+  <text x="1400.0" y="277" text-anchor="middle" font-size="18" font-weight="400" class="mut">run by hand, over SSH</text>
+  <polyline points="390,255 457,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <polyline points="790,255 857,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <polyline points="1190,255 1257,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect x="60" y="400" width="1480" height="230" rx="16" class="zbg"/>
+  <text x="84" y="436" text-anchor="start" font-size="21" font-weight="700" class="mut">ON THE NAS</text>
+  <polyline points="1400,320 1400,452" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect x="90" y="460" width="325" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="252.5" y="507" text-anchor="middle" font-size="22" font-weight="700" class="txt">post-deploy.sh</text>
+  <text x="252.5" y="534" text-anchor="middle" font-size="18" font-weight="400" class="mut">settings through</text>
+  <text x="252.5" y="561" text-anchor="middle" font-size="18" font-weight="400" class="mut">the app's API</text>
+  <rect x="455" y="460" width="325" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="617.5" y="507" text-anchor="middle" font-size="22" font-weight="700" class="txt">compose up --wait</text>
+  <text x="617.5" y="534" text-anchor="middle" font-size="18" font-weight="400" class="mut">returns when all</text>
+  <text x="617.5" y="561" text-anchor="middle" font-size="18" font-weight="400" class="mut">are healthy</text>
+  <polyline points="455,525 418,525" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect x="820" y="460" width="325" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="982.5" y="507" text-anchor="middle" font-size="22" font-weight="700" class="txt">sops exec-env</text>
+  <text x="982.5" y="534" text-anchor="middle" font-size="18" font-weight="400" class="mut">decrypts secrets</text>
+  <text x="982.5" y="561" text-anchor="middle" font-size="18" font-weight="400" class="mut">in memory</text>
+  <polyline points="820,525 783,525" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect x="1185" y="460" width="325" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1347.5" y="520" text-anchor="middle" font-size="22" font-weight="700" class="txt">git pull</text>
+  <text x="1347.5" y="547" text-anchor="middle" font-size="18" font-weight="400" class="mut">only fast-forward</text>
+  <polyline points="1185,525 1148,525" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+</svg>

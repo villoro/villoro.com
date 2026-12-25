@@ -1,0 +1,168 @@
+---
+slug: nas-as-code
+title: My NAS Is a Git Repo
+meta_title: How I manage my home NAS as code, from a git repo
+description: How I replaced the closed system of my NAS with OpenMediaVault and a git repo. The layout, the idempotent host scripts, a deploy script of 33 lines, what CI can check without a build, and what is still manual.
+date: 2026-12-25
+writing_date: 2026-12-25
+category: cloud_devops
+tags: [NAS, Docker, Git, Automation]
+draft: true
+---
+
+{/* Author notes. Sources: vnas README, docs/history.md, docs/os.md, bootstrap.sh, scripts/deploy.sh, ci.yml, git log (counts from 2026-12-25). */}
+
+> [!info]
+> Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I threw that setup away and what I have now.
+
+## The problem with my old NAS
+
+My previous post was a long list of steps: click here, install this app, change that setting. I wrote it "as a personal reference in case I need to reinstall". When I had to do it, I saw the problem: **a list of clicks is not a backup of a server.**
+
+The system that comes with the NAS (TOS) also gave me problems:
+
+* SSH stopped working, and I couldn't fix it after many attempts.
+* Plex couldn't reach the internet, so I couldn't link the server to my account.
+* When something failed I had nowhere to look, because the system is closed.
+
+So I installed <FancyLink linkText="OpenMediaVault" url="https://www.openmediavault.org/"/> (Debian with a web UI) and put everything else in a git repo.
+
+> [!abstract]
+> A home server should be rebuilt from a repo and a backup, not from memory. **The NAS only does `git pull` and runs what is there.**
+
+## Why OpenMediaVault
+
+| Option | Why not (or why yes) |
+| --- | :--- |
+| TOS | The problems above |
+| TrueNAS SCALE | Built around ZFS. With two disks that means a mirror, with both disks always spinning |
+| Unraid | Very polished, but paid and not open source |
+| Debian alone | The most flexible, but I would have to build shares and disk management by hand |
+| **OpenMediaVault** | Debian, light and open source, with a web UI for the basic things |
+
+What I like the most is that **it is just Debian**. If one day I don't want it, the repo works almost the same on a normal server.
+
+## The layout
+
+```text
+vnas/
+├── README.md            # what it is, and a table with every decision
+├── AGENTS.md            # rules for AI agents
+├── bootstrap.sh         # prepares the host: runs scripts/NN-*.sh in order
+├── docs/                # decisions and how-tos
+├── scripts/             # host steps, deploy, backups
+├── systemd/             # services and timers of the host
+└── stacks/              # one folder per docker compose stack
+    └── paperless/
+        ├── compose.yaml
+        ├── secrets.sops.env   # encrypted, safe to commit
+        ├── post-deploy.sh     # optional
+        └── README.md          # optional
+```
+
+There are two parts, and they work in a different way: **the host** (disks, users, Docker, timers) and **the stacks** (the containers).
+
+## The host: small steps you can run again
+
+Everything on the host is a numbered script: `20-ssd.sh`, `30-docker.sh`, `40-tailscale.sh`, `60-backup.sh`, and so on. There are 15. `bootstrap.sh` runs all of them in order, or only some:
+
+```bash
+./bootstrap.sh --dry-run      # list the steps, change nothing
+./bootstrap.sh --only 60,65   # only the backup steps
+./bootstrap.sh                # everything
+```
+
+The important rule is that **every step is idempotent**: running it again leaves the NAS in the same state. This way, "install" and "update" are the same command.
+
+I thought about Ansible. For one machine, I prefer bash: there is nothing to install and anybody can read it. With 5 servers I would choose Ansible.
+
+{/* TODO Villoro: the Ansible comparison is mine, it isn't in the vnas docs. Do you agree with it? */}
+
+> [!warning] Formatting disks
+> The scripts that format a disk need a variable (`FORMAT_SSD=yes` or `FORMAT_HDD=yes`) that is only used the first time. Without it, they only mount the disks they know. You don't want "run it again, it's safe" and "it formats the disks" in the same script without a clear barrier.
+
+## The stacks: one deploy script
+
+![From a pull request to a running container](../../images/posts/2026/9999-nas-as-code-deploy.svg)
+
+There is only one way to deploy, and it is a script of 33 lines. This is the core:
+
+```bash
+git pull --ff-only
+cmd="docker compose -f $dir/compose.yaml up -d --build --wait --remove-orphans"
+[[ ! -f "$dir/post-deploy.sh" ]] || cmd="$cmd && bash $dir/post-deploy.sh"
+sops exec-env "$dir/secrets.sops.env" "$cmd"
+```
+
+I run it from my computer after merging:
+
+```bash
+ssh root@vnas /opt/vnas/scripts/deploy.sh paperless
+```
+
+Three details do most of the work:
+
+* **`--wait`** returns when the healthchecks pass. So if the command ends well, the app is answering, and not only started.
+* **`sops exec-env`** gives the passwords to Docker as environment variables. There is no `.env` file on the disk.
+* **`post-deploy.sh`** is for the settings that an app only accepts through its UI or its API.
+
+### The settings that aren't in a file
+
+I think this last one makes the biggest difference. Many apps keep their configuration in a database, and you change it by clicking. If I stop there, the repo has the container but not the app I use.
+
+So for those apps, `post-deploy.sh` calls the API and leaves the settings as the repo says. It runs in every deploy, which has a side effect I like: **if I change something in the UI to try it, the next deploy puts it back.** To keep a change, I have to commit it.
+
+## CI for a repo without a build
+
+There is nothing to compile here, but there is a lot to check. Every PR runs:
+
+| Check | What it avoids |
+| --- | :--- |
+| Secrets | A `.env` file, or a value in the secrets files, without encryption |
+| Version pins | Two images that must have the same version, with different ones |
+| `shellcheck` | The typical bash mistakes, in about 2,000 lines of scripts |
+| `docker compose config` | A broken `compose.yaml` |
+| Python tests | Bugs in the few scripts that have real logic |
+
+All together takes about 15 seconds. **It doesn't prove that a deploy will work**, but it finds the silly mistakes before they reach the NAS.
+
+Images are always pinned to a version, never `latest`. Once a month, Dependabot opens PRs with the new ones. A few are by hand, like the major versions of Postgres. I prefer this to tools that update containers by themselves, like Watchtower. When something stops working, the first question is "what changed?", and the answer is in `git log`.
+
+## Decisions are also in the repo
+
+There are more lines of documentation than of bash: 2,859 of Markdown and 2,055 of scripts. Most of it explains **why**: what I chose, what I discarded and what I accepted in exchange.
+
+This is useful for me in six months, but also for AI agents. Most of this repo was written with them: 137 merged PRs in 13 days. An agent that starts a new session knows nothing about my NAS. If the reason isn't written, it will propose again the thing I already tried.
+
+{/* TODO Villoro: 137 is the count of merged PRs opened from your account between 2026-12-13 and 2026-12-25 (plus 4 from Dependabot). OK to publish it, and to say that most were written with agents? */}
+
+The rules for agents are short. These are the ones that matter more:
+
+* Never commit a password without encryption, and never print one.
+* Never open anything to the internet.
+* Don't wake the hard drives outside their hours.
+* Don't run anything on the real NAS unless I ask for it.
+
+## What is still manual
+
+I don't want to pretend that everything is automatic. This is what the repo doesn't do:
+
+* **Installing the system.** A USB stick and a screen, following a document.
+* **The encryption key.** I keep it in KeePass and copy it by hand. This is on purpose.
+* **Some OpenMediaVault settings**, like the network and the system updates. Its database owns them.
+* **Deploying.** Merging a PR doesn't deploy it. I like deciding when.
+
+And one honest limit: **I haven't rebuilt the NAS from zero with this repo yet.** I run the steps one by one all the time, and I tested restoring the databases from the backup. But the full exercise is pending.
+
+{/* TODO Villoro: true as far as I know (docs/storage.md mentions the restore test, nothing mentions a full rebuild). Confirm. */}
+
+## Is it worth it?
+
+It took 13 days, much more than clicking. In exchange:
+
+* I know what runs and why.
+* Trying something is a branch, and removing it is a revert (the data it wrote is another story).
+* Any computer of mine (or an agent) can work on it with the same rules.
+* If the system disk dies, the commands to rebuild the NAS are written down.
+
+**If you only want Plex and a shared folder, don't do this.** The system that comes with the NAS is enough. But if you already have 5 containers and you are afraid to touch them, I think a repo is the best next step. You can start with one folder with one `compose.yaml`.
