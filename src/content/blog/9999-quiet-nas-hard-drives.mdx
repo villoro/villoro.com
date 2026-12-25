@@ -1,0 +1,149 @@
+---
+slug: quiet-nas-hard-drives
+title: How to Keep the Hard Drives of a NAS Asleep
+meta_title: How to keep NAS hard drives asleep with Docker containers running
+description: Docker apps keep waking up the hard drives of a NAS. How I got them to sleep most of the day with an SSD, two daily windows and a mount trick that hides the disk from running containers.
+date: 2026-12-25
+writing_date: 2026-12-25
+category: hardware
+tags: [NAS, Hardware, Docker, Linux]
+draft: true
+---
+
+{/* Author notes. Sources: vnas docs/hdd-window.md, scripts/26-spindown.sh, scripts/hdd-watch.sh, scripts/health.sh, PRs #79, #100, #113, #115. */}
+
+## The noise
+
+My NAS is in a cabinet near the living room, so noise matters to me. I already changed my first hard drives for quieter ones, and paid 90 € more for each. But **the quietest hard drive is the one that isn't spinning.**
+
+In theory this is easy. You tell the disk to stop after some minutes without use:
+
+```bash
+hdparm -B 127 -S 240 /dev/disk/by-label/media   # sleep after 20 minutes
+```
+
+In practice the disks never slept, because there was always an app touching them.
+
+> [!abstract]
+> Telling the apps not to touch the disks is not enough. **What works is not giving them the disk**, except in a time window that you choose.
+
+## First step: everything that never stops goes on the SSD
+
+This is the most important change and the easiest one. Databases, app settings, logs, caches and Docker itself write all day long. If one of them is on a hard drive, that drive never gets 20 minutes of rest.
+
+So in my NAS the split is:
+
+* **SSD**: anything that runs 24/7.
+* **Hard drives**: only media and backups.
+
+If you only do one thing from this post, do this one.
+
+## Second step: put all the disk work together
+
+Some jobs need the hard drives: the backup, the library scan of Plex, looking for subtitles. They don't need to run at a specific time, so I put them together in two windows when nobody minds the noise:
+
+| Time | Job |
+| --- | :--- |
+| 10:00 | Daily copy to the backup disk |
+| 10:05 | Plex scans the library, and does its maintenance until 12:00 |
+| 10:10 to 11:45 | The apps that manage the library and the subtitles |
+| 16:10 to 17:45 | The same apps again |
+
+I chose 10:00 and not 4:00 on purpose. At night the house is silent, and a disk that starts is what you hear.
+
+Outside the windows, the goal is that only a person wakes the disks: by playing a movie or opening a shared folder.
+
+## Third step: the apps that don't listen
+
+Some apps run all day and also want to read the media. You can turn off their scheduled scans, and I did. But it isn't enough:
+
+* They have tasks at startup, health checks and refreshes that you can't always turn off.
+* An update can add a new one, or change a default.
+* When it fails there is no error. **You only find out because you hear the disk.**
+
+So I changed the approach. The app can do whatever it wants, but the disk isn't there.
+
+### An empty folder with a disk behind it
+
+![The gate, closed and open](../../images/posts/2026/9999-quiet-nas-gate.svg)
+
+The container doesn't mount the disk. It mounts **an empty folder of the SSD**, with one special option:
+
+```yaml
+volumes:
+  - type: bind
+    source: /mnt/media-gate     # an empty folder on the SSD
+    target: /media
+    bind:
+      propagation: rslave
+```
+
+`rslave` means that if the host mounts something inside that folder later, **the container sees it too, without a restart**. This is called <FancyLink linkText="mount propagation" url="https://docs.docker.com/engine/storage/bind-mounts/#configure-bind-propagation" company="docker"/>.
+
+To open the window, the host mounts the real disk on top of the empty folder:
+
+```bash
+mount --bind /srv/media /mnt/media-gate
+```
+
+To close it:
+
+```bash
+docker stop my-app               # ends the work and closes open files
+umount /mnt/media-gate
+docker start my-app
+```
+
+The stop is needed only to close. If the app has a file open, a normal `umount` fails.
+
+### Two protections
+
+* **The empty folder is immutable** (`chattr +i /mnt/media-gate`). Without this, an app could write into it while the disk isn't there, and those files would be hidden later. With it, not even root can create a file.
+* **A systemd timer always closes the window.** `ExecStopPost` runs also when the job fails, and `TimeoutStartSec` is the hard limit. A window that stays open is the same as no window.
+
+I tested it with a running container: it saw the files as soon as the disk was mounted, and an empty folder after the `umount`. Writing then failed with `Operation not permitted`.
+
+> [!warning] Your app must survive an empty library
+> Some apps see an empty folder and think that you deleted everything. Check this **before** using this trick. In Plex, for example, turn off "Empty trash automatically after every scan".
+
+### Alternatives I discarded
+
+* **Running the containers only during the window.** It works, but the web pages of those apps are down most of the day.
+* **Restarting them with a different mount.** It also works, but you need two versions of the compose file and one restart more.
+
+## Who woke the disk?
+
+Even with all this, sometimes a disk was awake when it shouldn't be. To find out why, I wrote a small script that runs every minute. It reads the counters of the kernel, which don't touch the disk:
+
+```bash
+read -r reads _ _ _ writes _ < /sys/block/sda/stat
+```
+
+If the numbers changed outside the hours I allow (10:00 to 12:00 and 16:00 to 18:00), it logs who has files open on that disk, who is connected to the shared folders, and which processes did more I/O in that minute.
+
+This is what I found. **In two cases, the problem was me:**
+
+* **My own health check.** Every 15 minutes it asked the disks for their SMART status, but only if they were awake, to not wake them. The problem is that the question also resets the idle timer of the disk. So a disk that was awake never slept again. Now it only asks during the windows.
+* **My own setup script.** Sending the `hdparm` command wakes a sleeping disk. Now the script only sends it if the setting changed.
+* **Plex.** Detecting the credits of an episode ran at 18:30. It has its own setting, different from the one for the scans.
+* **My computer.** With the shared folder mounted, a file manager that makes thumbnails is enough.
+
+Things that **don't** wake a disk, in case you have the same doubt: asking for the free space (`df`), and reading `/sys/block/*/stat`.
+
+## The result
+
+The disks can sleep from around 12:20 to 16:10, and from around 18:00 to 10:00 the next day, unless somebody watches something.
+
+I haven't measured the hours of sleep per day or the power I save, so I can't give you a number. What I have is the first day of logs of the watcher: in about 27 hours, there were **14 minutes with activity outside the windows**. Half of them were Plex finishing its daily maintenance just after 12:00.
+
+{/* TODO Villoro: the watcher is only one day old (2026-12-24 08:54). Repeat the count before publishing, a week would be a better number:
+journalctl -u vnas-hdd-watch --since "7 days ago" -o cat | grep -c "outside the window" */}
+
+It has a cost: **new things aren't available at once.** If I add something at 12:00, Plex sees it after 16:10. For me it's a good trade.
+
+## Summary
+
+1. Move everything that runs 24/7 to an SSD.
+2. Put the jobs that need the disks together, at an hour when noise is fine.
+3. For the apps that don't listen, give them an empty folder and mount the disk only in the window.
+4. Log who wakes the disks, and check your own scripts first.

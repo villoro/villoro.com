@@ -1,0 +1,65 @@
+<svg viewBox="0 0 1600 690" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <style>
+    .card { fill: #ffffff; }
+    .ttl { fill: #3a76ff; }
+    .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .gln { stroke: #6a6e82; }
+    .zbg { fill: #f3f5fb; }
+    .box { fill: #ffffff; stroke: #a6accb; }
+    .blu { fill: #e7eeff; stroke: #3a76ff; }
+    .off { fill: #eceff7; stroke: #a6accb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl { fill: #e8eaf6; }
+      .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .gln { stroke: #9aa0b5; }
+      .zbg { fill: #23263a; }
+      .box { fill: #2f334d; stroke: #6a6e82; }
+      .blu { fill: #22356b; stroke: #3a76ff; }
+      .off { fill: #1d2033; stroke: #6a6e82; }
+    }
+  </style>
+  <defs>
+    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
+    </marker>
+    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
+    </marker>
+  </defs>
+
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="690" rx="24" class="card"/>
+  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The app never gets the disk, only a folder</text>
+  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">The host decides what is behind that folder</text>
+  <rect x="60" y="150" width="720" height="500" rx="16" class="zbg"/>
+  <text x="84" y="186" text-anchor="start" font-size="21" font-weight="700" class="mut">OUTSIDE THE WINDOW</text>
+  <rect x="100" y="215" width="640" height="90" rx="12" class="box" stroke-width="2.5"/>
+  <text x="420.0" y="255" text-anchor="middle" font-size="22" font-weight="700" class="txt">Container</text>
+  <text x="420.0" y="282" text-anchor="middle" font-size="18" font-weight="400" class="mut">running all day, sees /media</text>
+  <polyline points="420,305 420,357" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect x="100" y="360" width="640" height="90" rx="12" class="off" stroke-width="2.5"/>
+  <text x="420.0" y="400" text-anchor="middle" font-size="22" font-weight="700" class="txt">/mnt/media-gate</text>
+  <text x="420.0" y="427" text-anchor="middle" font-size="18" font-weight="400" class="mut">an empty folder on the SSD</text>
+  <rect x="100" y="510" width="640" height="90" rx="12" class="off" stroke-width="2.5"/>
+  <text x="420.0" y="550" text-anchor="middle" font-size="22" font-weight="700" class="txt">Hard drive</text>
+  <text x="420.0" y="577" text-anchor="middle" font-size="18" font-weight="400" class="mut">asleep</text>
+  <text x="420" y="632" text-anchor="middle" font-size="20" font-weight="400" class="mut">The app sees an empty folder</text>
+  <rect x="820" y="150" width="720" height="500" rx="16" class="zbg"/>
+  <text x="844" y="186" text-anchor="start" font-size="21" font-weight="700" class="mut">INSIDE THE WINDOW</text>
+  <rect x="860" y="215" width="640" height="90" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1180.0" y="255" text-anchor="middle" font-size="22" font-weight="700" class="txt">Container</text>
+  <text x="1180.0" y="282" text-anchor="middle" font-size="18" font-weight="400" class="mut">running all day, sees /media</text>
+  <polyline points="1180,305 1180,357" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <rect x="860" y="360" width="640" height="90" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="1180.0" y="400" text-anchor="middle" font-size="22" font-weight="700" class="txt">/mnt/media-gate</text>
+  <text x="1180.0" y="427" text-anchor="middle" font-size="18" font-weight="400" class="mut">the real disk, mounted on top</text>
+  <rect x="860" y="510" width="640" height="90" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="1180.0" y="550" text-anchor="middle" font-size="22" font-weight="700" class="txt">Hard drive</text>
+  <text x="1180.0" y="577" text-anchor="middle" font-size="18" font-weight="400" class="mut">awake</text>
+  <text x="1180" y="632" text-anchor="middle" font-size="20" font-weight="400" class="mut">The app sees the files, with no restart</text>
+  <polyline points="1180,510 1180,453" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <text x="1195" y="488" text-anchor="start" font-size="19" font-weight="400" class="mut">mount --bind</text>
+</svg>
