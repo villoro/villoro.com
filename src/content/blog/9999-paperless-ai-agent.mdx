@@ -2,7 +2,7 @@
 slug: paperless-ai-agent
 title: Filing 1,800 Documents With an AI Agent
 meta_title: How I moved 1,800 documents to Paperless-ngx with an AI agent
-description: I moved 18 years of invoices, payslips and contracts to Paperless-ngx in two days with an AI agent. What made it work were written rules, a tool that enforces the important ones, and a way to say "I don't know".
+description: I moved 18 years of invoices, payslips and contracts to Paperless-ngx in two days with an AI agent. What made it work were written rules, a tool that enforces the important ones, a way to say "I don't know", and a check that doesn't trust the agent.
 date: 2026-12-25
 writing_date: 2026-12-25
 category: AI
@@ -10,36 +10,59 @@ tags: [AI, Paperless, NAS, Automation]
 draft: true
 ---
 
-{/* Author notes. Sources: vnas docs/documents.md, docs/history.md, stacks/paperless/inbox.md and inbox.py. All the names in the examples are made up: no banks, employers, addresses or people. Keep it like that. */}
+<script type="module" src="/js/posts/9999-paperless-ai-agent.js"></script>
+
+{/* Author notes. Sources: vnas docs/documents.md, docs/history.md, stacks/paperless/inbox.md and inbox.py, and the database of Paperless (counts from 2026-12-25). All the names in the examples are made up: no banks, employers, addresses or people. Keep it like that. */}
 
 ## 18 years of files
 
-I've always been careful with my documents. Since 2008 I keep every invoice, payslip and contract in folders by year, with a name like this:
+I've always been careful with my documents. Since 2008 I've kept every invoice, payslip and contract in folders by year, with a name like this:
 
 ```text
 2024_03_15 Dentist - Some Clinic (60_00 €) [F-1234].pdf
 ```
 
-The date goes first, then what it is, the company, the amount and the invoice number. It works, but only if you know the year. To answer "what did I pay for the motorbike in total?" I had to open many folders.
+The date goes first, then what it is, the company, the amount and the invoice number.
+
+It works, but only if you know the year. To answer "what did I pay for the motorbike in total?" I had to open many folders.
 
 <FancyLink linkText="Paperless-ngx" url="https://docs.paperless-ngx.com/"/> solves this. It's an open source app that reads each document, makes the text searchable, and stores data about it: company, type, amount. The problem was to fill in that data for about 1,800 files.
 
+<canvas id="documents-by-year" style="width:100%;height:320px;" role="img" aria-label="Documents by year: 6 in 2008, 39 in 2009, 74 in 2010, and between 72 and 134 each year from 2011 to 2026, with the maximum of 134 in 2025">Documents by year: around 100 each year since 2011. There are 5 older ones that aren't in the chart.</canvas>
+
 > [!abstract]
-> An AI agent did the filing in two days. **It worked because the rules were written, the tool didn't let it break the important ones, and it had a way to say "I don't know".**
+> An AI agent did the filing in two days. **It worked because the rules were written, the tool didn't let it break the important ones, and it had a way to say "I don't know".** I didn't check 1,800 documents. I answered its questions, and a script checked that nothing was missing.
 
 ## Decide the structure first
 
 Before moving anything I wrote a document with the decisions. I think it was the best time I spent in the whole project. These are the ones that matter:
 
-* **Folders are for browsing, data is for finding.** Eight folders are enough: banks, work, homes, vehicles, health, personal, and so on. Anything finer is a field.
-* **By purpose, not by sender.** The insurance of the motorbike goes with the motorbike, not with the insurance company.
-* **The same fact in one place only.** If there is a field for the home, there is no tag for the home. If there are two, one day they won't match.
-* **The file name is built from the data.** If I fix the amount, the file is renamed.
-* **There is an "Other" folder.** Nothing has to be forced into a category.
+| Decision | Why |
+| :--- | :--- |
+| **Folders are for browsing, data is for finding** | Eight folders are enough: banks, work, homes, vehicles, health, personal, and so on. Anything finer is a field |
+| **By purpose, not by sender** | The insurance of the motorbike goes with the motorbike, not with the insurance company |
+| **The same fact in one place only** | If there is a field for the home, there is no tag for the home. If there are two, one day they won't match |
+| **The file name is built from the data** | If I fix the amount, the file is renamed |
+| **There is an "Other" folder** | Nothing has to be forced into a category |
+
+The fourth one is a feature of Paperless called <FancyLink linkText="storage paths" url="https://docs.paperless-ngx.com/configuration/#PAPERLESS_FILENAME_FORMAT"/>. The name of the file is a template, so my old format is still there, but now it can't be wrong in one document and right in the next:
+
+```jinja
+{{ created_year }}/{{ created }} {{ title }} - {{ correspondent }}
+```
+
+{/* TODO Villoro: the real template is longer (precision of the date, amount and number of invoice). Do you want the real one here? */}
+
+> [!tip] Keep the old names
+> If one day I leave Paperless, I have a folder with good file names. That was my condition to start using it.
+
+{/* TODO Villoro: "that was my condition" is mine. Is it true? */}
 
 ## How the agent works
 
-Every new document gets an `Inbox` tag. Then I say "review the inbox", and the agent follows a file of instructions in my repo:
+Every new document gets an `Inbox` tag. Then I say "review the inbox", and the agent follows a file of instructions in my repo.
+
+![The agent proposes, the tool applies](../../images/posts/2026/9999-paperless-pipeline.svg)
 
 1. A small tool lists the documents of the inbox: the original name, the text, the current data, and the values that already exist.
 2. The agent decides the data for each one, and writes it in a JSON file.
@@ -54,86 +77,205 @@ Every new document gets an `Inbox` tag. Then I say "review the inbox", and the a
     "correspondent": "Some Clinic",
     "document_type": "Invoice",
     "storage_path": "Health",
-    "amount": 60.00,
+    "amount": "60.00 EUR",
     "invoice_id": "F-1234"
   }
 ]
 ```
 
-The agent never talks to Paperless directly. **It only writes a list of changes, and the tool applies it.** I can read the list before, and the tool can say no.
+The agent never writes in Paperless directly. **It only writes a list of changes, and the tool applies it.** I can read the list before, and the tool can say no.
+
+> [!note] Why not give it the API?
+> Paperless has <FancyLink linkText="a good API" url="https://docs.paperless-ngx.com/api/"/>, and the agent knows how to use it. But then each mistake is already done when I see it. With a file in the middle, there is a moment where nothing has happened yet.
 
 ## Rules in the text, limits in the code
 
 I had two kinds of rules, and I treat them in a different way.
 
-**The ones that need judgment are in the instructions.** For example: "the amount is the total paid. If there isn't a clear total, leave it empty. Never calculate it". Or: "use the company name that people use, not the legal one".
+![Where each rule lives](../../images/posts/2026/9999-paperless-rules.svg)
 
-**The ones that can't fail are in the code.** The most important one is the date. If a file name starts with a date, I wrote it, and it's usually the day I paid. The document may show three other dates. So the tool refuses to change a date of mine, unless the change is marked as confirmed by me.
+**The ones that need judgment are in the instructions.** No code can decide which name people use for a company, or if an invoice of a garage is about the car or the motorbike. An agent does it well if you tell it what you prefer.
 
-> [!tip]
+**The ones that can't fail are in the code.** The most important one is the date:
+
+> [!failure] Problem: a document has many dates
+> An invoice can show the date of the invoice, the date of the payment, the period and the date it was printed. If a file name starts with a date, **I wrote it**, and it's usually the day I paid. An agent that reads the document finds another date, and "fixes" mine.
+
+> [!success] Fix: the tool refuses
+> The tool reads the original file name. If it starts with a date, it refuses any other one, unless the change is marked as confirmed by me. The answer is an error that the agent can understand:
+>
+> ```text
+> document 412: the file name has my date 2024-03-15;
+> it can't become 2024-03-12 (my dates are never changed)
+> ```
+
+I chose the date because **a wrong one is a mistake that I would never notice**. The document would be there, with a date that looks right, in the wrong month.
+
+> [!tip] The question that I use
 > If breaking a rule would be hard to notice, don't leave it in the prompt. Put it in the tool.
+
+<Accordion title="A tool that can say no, in code">
+
+The idea fits in a few lines. The important parts are that it checks **everything before changing anything**, and that the errors say what to do:
+
+```python
+MY_DATE = re.compile(r"^(\d{4})_(\d{2})_(\d{2}) ")
+
+
+class RefusedChangeError(Exception):
+    """The proposed change breaks a rule. The message is for the agent."""
+
+
+def my_date(match: re.Match) -> str:
+    return "-".join(match.groups())             # 2024_03_15 -> 2024-03-15
+
+
+def check(document: dict, change: dict, known: dict[str, set]) -> None:
+    """Raises if the change breaks a rule that can't be broken."""
+    mine = MY_DATE.match(document["original_file_name"])
+    if mine and change.get("created", my_date(mine)) != my_date(mine):
+        raise RefusedChangeError(f"document {document['id']}: the file name has my date")
+
+    for field in ("document_type", "storage_path"):
+        if field in change and change[field] not in known[field]:
+            raise RefusedChangeError(
+                f"document {document['id']}: unknown {field} '{change[field]}'"
+            )
+
+
+def apply(changes: list[dict], documents: dict, known: dict, dry_run: bool) -> None:
+    for change in changes:                      # first check all of them
+        check(documents[change["id"]], change, known)
+    for change in changes:
+        print(f"{change['id']}: {change}")
+        if not dry_run:
+            save(change)
+```
+
+A new company is allowed, but the agent has to say that it's new. Without that, "Some Clinic" and "Some Clinic SL" would be two different companies very soon.
+
+</Accordion>
 
 ## "I don't know" is a valid answer
 
 An agent always gives you an answer, and with 1,800 documents you won't check all of them. So I gave it a way out: when something isn't clear, it fills in the rest, adds a `TODO` tag, and leaves the question as a note in the document.
 
-* `Inbox` means "nobody has looked at this".
-* `TODO` means "reviewed, but there is a question".
+| Tag | Means |
+| :--- | :--- |
+| `Inbox` | Nobody has looked at this |
+| `TODO` | Reviewed, but I have to answer something or do something |
+| None of them | Done |
 
-This changed the work for me, because **I only had to look at the questions**. And many answers became a new rule in the instructions, so the same question didn't come again.
+This changed the work for me. I read a line for each document, with its name before and after, and **I only had to open the ones with questions**. And many answers became a new rule in the instructions, so the same question didn't come again.
 
 Some of them were things that only I could know:
 
-* A statement dated `2008_11_31`. That day doesn't exist. It was the one from October.
-* Several transfers of the same amount on the same day. They looked like duplicates, but they were payments to different friends.
+> [!question] A statement from November 31
+> The file was called `2008_11_31`, and that day doesn't exist. It was the one from October, and I wrote the name wrong 18 years ago.
+
+> [!question] Several transfers of the same amount on the same day
+> They looked like duplicates. They were payments to different friends.
 
 If the agent had "fixed" these two, I would have never known.
 
 ## The order matters
 
-1. **20 documents that cover every strange case**: a date with only the month, a negative amount, another currency, no company.
-2. **The current year**, about 120 files.
-3. **The rest, one year at a time, from new to old.**
+| Step | Documents | Why |
+| :--- | :--- | :--- |
+| 1 | 20 that cover every strange case: a date with only the month, a negative amount, another currency, no company | To find the missing rules when it's still cheap to change them |
+| 2 | The current year, about 120 | The ones I search for |
+| 3 | The rest, one year at a time, from new to old | The old ones can copy the names and types of the new ones |
 
-New documents first, because they are the ones I search for, and because the old ones can copy their names and types.
+For the big groups with a regular name, like 10 years of bank statements, the agent didn't read them one by one. It wrote a script with the rules, and only looked at the ones that didn't match.
 
-For the big groups with a regular name, like 10 years of bank statements, the agent didn't read them one by one. It wrote a script with the rules, and only looked at the ones that didn't match. **A script makes the same decision every time**, and I can review it once.
+> [!important] Use the agent to write the rule, not to apply it 300 times
+> **A script makes the same decision every time**, and I can review it once. It's also faster, and it doesn't send the text of the documents anywhere.
+
+These are the types that came out of it:
+
+<canvas id="documents-by-type" style="width:100%;height:420px;" role="img" aria-label="Documents by type: statement 335, bank transaction 291, invoice 237, contract 171, utility bill 167, payslip 158, certificate 129, ticket or booking 107, medical report 65, investment report 64, without type 40, tax return 38">Documents by type: statements, bank transactions and invoices are about half of them.</canvas>
+
+40 documents have no type. I prefer that to 40 documents with a wrong one.
 
 ## Check it with something that isn't the agent
 
-At the end I had one question: is everything there? I didn't want to ask the agent and believe it. So a script compared the checksum of each original file with the ones in Paperless.
+At the end I had one question: is everything there? I didn't want to ask the agent and believe it. So a script compared the checksum of each original file with the ones in Paperless:
 
-All of them were there. It also found the groups of identical files with different names, 19 in total.
+```bash
+# every original file, by its content and not by its name
+find originals/ -type f -exec sha256sum {} + | cut -d' ' -f1 | sort -u > originals.txt
 
-And a rule for the whole process: **copy, never move.** All the original files stay in their folder until I restore Paperless from a backup and see that it works.
+# every document in the export of Paperless
+jq -r '.[] | select(.model == "documents.document") | .fields.checksum' \
+  export/manifest.json | sort -u > paperless.txt
+
+comm -23 originals.txt paperless.txt      # in my folders, but not in Paperless
+```
+
+> [!success] Nothing was missing
+> The last command returned nothing: all of them were there. With `uniq -d` on the same list, before removing the repeated ones, you get the identical files with different names. I had 19 groups.
+
+And a rule for the whole process: **copy, never move.** All the original files stayed in their folder. Later I restored the documents from the backup, and all the checksums were right.
+
+{/* TODO Villoro: that restore test was run on 2026-12-25 with scripts/offsite-verify.sh. It was your condition to delete the old folder, so now you can decide. */}
 
 ## What went wrong
 
-* **The API ignores a filter without telling you.** I tried to find documents by checksum. Paperless doesn't support that filter in the API, and it returned an empty list instead of an error. It looked like files were missing.
-* **Too many logins.** Each command logged in again, and Paperless blocked us with a 429. Now several commands share one login.
-* **A PDF that killed the OCR.** It was a manual where all the text was drawings, and the system killed the process. I replaced it with a lighter version.
-* **Who can see what.** I share some documents with my partner. In Paperless, a document without an owner is visible for everybody, and an admin sees everything. So every document gets an owner, and my daily user is not an admin.
+> [!failure] The API ignores a filter without telling you
+> I tried to find documents by checksum. Paperless doesn't support that filter in the API, and it returned an empty list instead of an error. It looked like files were missing. The fix was to compare with the export, like above.
 
-{/* TODO Villoro: the last bullet mentions your partner (no name). Keep it? */}
+> [!failure] Too many logins
+> Each command logged in again, and Paperless blocked us with a `429`. Now several commands share one login.
+
+> [!failure] A PDF that killed the OCR
+> It was a manual where all the text was drawings, and the system killed the process. I replaced it with a lighter version.
+
+> [!warning] Who can see what
+> I share some documents with my partner. In Paperless, <FancyLink linkText="a document without an owner" url="https://docs.paperless-ngx.com/usage/#permissions"/> is visible for everybody, and an admin sees everything. So every document gets an owner, and my daily user is not an admin.
+
+{/* TODO Villoro: the last callout mentions your partner (no name). Keep it? */}
 
 ## What about privacy?
 
-It's the obvious question, since these are my most personal documents. Paperless runs at home and it's only reachable through my VPN. But **the agent reads the text of the documents, and that text goes to the company that runs the model.**
+It's the obvious question, since these are my most personal documents. Paperless runs at home, and it's only reachable through <FancyLink linkText="my VPN" url="https://villoro.com/blog/vpn-tailscale/" dark="true"/>. But **the agent reads the text of the documents, and that text goes to the company that runs the model.**
 
-I accepted it for this. If you don't, the same process works with a local model, or with an agent that only sees file names, since a good name already has most of the data. In my case, the files with a regular name were filed by a script, without reading their text one by one.
+| Option | What leaves your home |
+| :--- | :--- |
+| An agent that reads the documents | The text of the ones it reads |
+| An agent that only sees file names | The names. With good names, it's most of the data |
+| An agent that writes a script, and the script does the work | The rules, and a few examples |
+| A local model | Nothing. You need the hardware for it |
+
+I used the first one for the documents that needed it, and the third one for the big groups. I accepted it for this. You may not, and the process is the same with the other options.
 
 {/* TODO Villoro: this is the most sensitive paragraph. The sources don't say how you thought about it, so the "I accepted it" is mine. Please rewrite it with your real opinion. */}
 
 ## Was it worth it?
 
-It took two days for something I would have never done by hand. Now the question about the motorbike is one search.
+It took two days for something I would have never done by hand. If I needed only two minutes for each document, 1,800 of them would be 60 hours.
 
-**Most of the value was in writing down rules that were only in my head**, and those rules would also help a person. New documents follow the same path: I drop them in a folder, and from time to time I say "review the inbox".
+Now the question about the motorbike is one search. And new documents follow the same path: I drop them in a folder, and from time to time I say "review the inbox".
 
-## Summary
+## Conclusion
 
-* Decide the structure before you start, and write why.
-* Let the agent propose changes, and a tool apply them.
-* Put in the code the rules that can't fail.
-* Give it a way to say "I don't know".
-* Check the result with something that isn't the agent.
+**Most of the value was in writing down rules that were only in my head**, and those rules would also help a person. The agent is what made it possible to apply them to 18 years of documents.
+
+> [!tip] If you want to do something similar
+> 1. Decide the structure before you start, and write why.
+> 2. Let the agent propose changes, and a tool apply them.
+> 3. Put in the code the rules that can't fail.
+> 4. Give it a way to say "I don't know".
+> 5. Check the result with something that isn't the agent.
+
+## Appendix: the numbers
+
+| What | Count |
+| :--- | ---: |
+| Documents | 1,802 |
+| PDFs, images, text files (with the 5 deleted) | 1,763, 43 and 1 |
+| Pages | 5,271 |
+| Companies and people | 213 |
+| Characters of text | 10.9 million |
+| Added on December 22, 23 and 24 | 12, 913 and 882 (5 were deleted later) |
+
+Most of the PDFs already had text inside (about 94% of the ones I looked at), so Paperless only had to do OCR for the rest.
