@@ -1,8 +1,8 @@
 ---
 slug: linux-workstation-as-code
 title: My Linux Setup Is a Script
-meta_title: How I set up a Linux workstation with a repo of scripts
-description: One command installs almost everything I need on a fresh Linux machine, on Ubuntu based systems and Fedora. How the scripts are organized, why I use bash, how I test them in clean containers, and what the containers couldn't find.
+meta_title: How I set up a Linux workstation with a repo of bash scripts
+description: One command installs almost everything I need on a fresh Linux machine, on Ubuntu based systems and Fedora. How the scripts are organized, why I use bash, how I test them in clean containers in 3 minutes, and what the containers couldn't find.
 date: 2026-12-25
 writing_date: 2026-12-25
 category: tools
@@ -10,13 +10,13 @@ tags: [Linux, Tools, Automation, Setup]
 draft: true
 ---
 
-{/* Author notes. Sources: linux-workstation (public): README, bootstrap.sh, scripts/, tests/docker-test.sh, docs/testing.md, docs/fedora-first-run.md, CI runs. */}
+{/* Author notes. Sources: linux-workstation (public): README, bootstrap.sh, scripts/, tests/docker-test.sh, docs/testing.md, docs/fedora-first-run.md, CI runs. The `curl | sh` demo was run on 2026-12-25 with a local server that cuts the answer. */}
 
 ## A new computer every few years
 
-Setting up a computer is something you do once every few years, so you never remember how. A list of notes helps, but the commands get old and they assume things you have already forgotten.
+Setting up a computer is something you do once every few years, so you never remember how. A list of notes helps, but the commands get old, and they assume things you have already forgotten.
 
-This time I had two computers to prepare: one with Pop!_OS (based on Ubuntu) and an old laptop with Fedora. So I wrote it as code: <FancyLink linkText="villoro/linux-workstation" url="https://github.com/villoro/linux-workstation" company="github" dark="true"/>. It's public.
+This time I had two computers to prepare: one with <FancyLink linkText="Pop!_OS" url="https://system76.com/pop/" company="pop_os"/> (based on Ubuntu) and an old laptop with <FancyLink linkText="Fedora" url="https://fedoraproject.org/"/>. So I wrote it as code: <FancyLink linkText="villoro/linux-workstation" url="https://github.com/villoro/linux-workstation" company="github" dark="true"/>. It's public.
 
 ```bash
 # on a new Fedora, first: sudo dnf install -y git
@@ -26,9 +26,11 @@ cd ~/GIT/linux-workstation
 ```
 
 > [!abstract]
-> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers, this is almost free.
+> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers this takes 3 minutes and costs nothing. And accept that they don't see everything: on the first real laptop I found 5 problems that they had missed.
 
 ## The structure
+
+![One command, two systems](../../images/posts/2026/9999-workstation-bootstrap.svg)
 
 ```text
 bootstrap.sh     # detects the system and runs scripts/NN-*.sh in order
@@ -44,12 +46,12 @@ Each step does one thing and has a number:
 | Step | Does |
 | ---: | :--- |
 | 10 | Basic command line tools |
-| 15 | Graphics driver, only if the hardware needs it |
+| 15, 16 | Graphics driver and boot menu, only if the hardware needs it |
 | 20, 25 | Dotfiles and shell |
-| 30 | Development tools: uv, Node, AI agents |
+| 30 | Development tools: <FancyLink linkText="uv" url="https://docs.astral.sh/uv/" company="astral"/>, <FancyLink linkText="Node" url="https://nodejs.org/"/>, AI agents |
 | 35, 36 | Config of my agents, encryption keys |
-| 40 | Desktop apps from Flathub |
-| 50 | Apps with their own repository: Docker, Brave, Tailscale |
+| 40 | Desktop apps from <FancyLink linkText="Flathub" url="https://flathub.org/" dark="true"/> |
+| 50 | Apps with their own repository: <FancyLink linkText="Docker" url="https://docs.docker.com/engine/install/"/>, <FancyLink linkText="Brave" url="https://brave.com/linux/"/>, <FancyLink linkText="Tailscale" url="https://tailscale.com/download/linux"/> |
 | 60, 70 | Folders of my NAS, my git repos |
 | 90 | Upgrade everything |
 
@@ -62,19 +64,22 @@ The numbers have gaps, so I can add a step in the middle. And they are useful to
 
 ## Four rules
 
-**You can always run it again.** Each step checks what is already installed. So I don't have a script to install and another one to update.
+| Rule | Why |
+| :--- | :--- |
+| **You can always run it again** | Each step checks what is already installed. So I don't have a script to install and another one to update |
+| **Only bash** | A new computer doesn't have <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>, and sometimes not even Python. I don't want an installer for my installer |
+| **The lists are not in the code** | Adding a package is adding a line to a text file |
+| **No secrets** | The repo is public. I restore my passwords and keys by hand, and there is a document with the list |
 
-**Only bash.** A new computer doesn't have Ansible, and sometimes not even Python. I don't want an installer for my installer. With one user and two systems, bash is enough.
-
-**The lists are not in the code.** Adding a package is adding a line to a text file. Only the apps with their own repository need some bash. I do this often, and I don't want to read bash to do it.
-
-**No secrets.** The repo is public. I restore my passwords and keys by hand, and there is a document with the list.
+> [!note] Is bash enough?
+> With one user and two systems, it is: the whole repo has about 1,100 lines of bash, and <FancyLink linkText="ShellCheck" url="https://www.shellcheck.net/"/> looks at all of them in every PR. To configure 20 servers I would use Ansible.
 
 ## Two systems, one script
 
-Pop!_OS uses `apt` and Fedora uses `dnf`. One function reads `/etc/os-release` and decides which one:
+Pop!_OS uses `apt` and Fedora uses `dnf`. One function reads <FancyLink linkText="/etc/os-release" url="https://www.freedesktop.org/software/systemd/man/latest/os-release.html" company="systemd"/> and decides which one:
 
 ```bash
+. /etc/os-release
 case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*|*" ubuntu "*) PKG_MANAGER=apt ;;
     *" fedora "*|*" rhel "*)   PKG_MANAGER=dnf ;;
@@ -84,20 +89,58 @@ esac
 
 It looks at `ID_LIKE` too, so a system based on Ubuntu is detected without being in the list.
 
-The packages have different names in each one, so there are two lists. I tried to think of something smarter, but two files of 20 lines are easier to understand.
+The packages have different names in each one, so there are two lists. A smarter solution would be a table with the name in each system, but two files of 20 lines are easier to understand.
 
-{/* TODO Villoro: "I tried to think of something smarter" is mine, not from the repo. Remove if it isn't true. */}
+> [!failure] Problem: a package that changes its name
+> In Ubuntu 26.04, `p7zip-rar` is called `7zip-rar`. With the old name the step fails in the new version, and with the new name it fails in the old one.
+
+> [!success] Fix: alternatives in the list
+> A line can have two names, `7zip-rar|p7zip-rar`, and the script installs the first one that exists.
+
+<Accordion title="Step 10, in code">
+
+This is a shorter version of the first step. If you want to start your own repo, start here:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The first name that apt can install. If there is none, the first one, so apt shows the error.
+resolve() {
+    local name names
+    IFS='|' read -ra names <<< "$1"
+    for name in "${names[@]}"; do
+        if apt-cache policy "$name" 2>/dev/null | grep -q 'Candidate: [^(]'; then
+            echo "$name"; return
+        fi
+    done
+    echo "${names[0]}"
+}
+
+# One package per line. Comments and empty lines are ignored.
+mapfile -t entries < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' packages/apt.txt)
+
+sudo apt-get update
+packages=()
+for entry in "${entries[@]}"; do packages+=("$(resolve "$entry")"); done
+sudo apt-get install -y "${packages[@]}"
+```
+
+`apt-get install` already skips what is installed, so this step can run again without any extra work.
+
+</Accordion>
 
 ### Dotfiles
 
-For the settings I use <FancyLink linkText="chezmoi" url="https://www.chezmoi.io/" company="default"/>: git, the shell, the editor and the desktop. It uses templates, so one file can be a bit different in each computer.
+For the settings I use <FancyLink linkText="chezmoi" url="https://www.chezmoi.io/"/>: git, the shell, the editor and the desktop. It uses templates, so one file can be a bit different in each computer.
 
-The script installs chezmoi but **it doesn't apply the settings**. It would change the desktop while you are using it. I prefer to look first:
-
-```bash
-chezmoi diff
-chezmoi apply
-```
+> [!warning] The script doesn't apply the settings
+> It installs and prepares chezmoi, and stops there. Applying the settings would change the desktop while you are using it. I prefer to look first:
+>
+> ```bash
+> chezmoi diff
+> chezmoi apply
+> ```
 
 ## Test it on a clean machine
 
@@ -110,39 +153,118 @@ tests/docker-test.sh ubuntu
 tests/docker-test.sh fedora
 ```
 
-It starts an empty image, creates a normal user with `sudo`, and runs the real script. The repo is mounted read-only, so it can't change it.
+It starts an empty image, creates a normal user with `sudo`, and runs the real script. The repo is mounted read-only, so the test can't change it.
 
-**CI does this in every PR, for both systems, and it takes about 3 minutes.** It really downloads and installs the programs of steps 10 to 30 and 50. The desktop apps have their own test. It finds two kinds of problems:
+<Accordion title="The test, in code">
 
-* The ones I create, like using a program before installing it.
-* The ones that come from outside. A package that changes its name, or a URL that doesn't exist anymore.
+```bash
+#!/usr/bin/env bash
+# Usage: tests/docker-test.sh <ubuntu|fedora>
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-The second kind is the one that breaks old scripts.
+case "${1:-}" in
+    ubuntu) IMAGE=ubuntu:24.04
+            PREP='apt-get update -qq && apt-get install -y -qq sudo curl ca-certificates' ;;
+    fedora) IMAGE=fedora:43
+            # some packages change kernel settings, and a container can't:
+            # replace sysctl with a program that does nothing
+            PREP='dnf install -y -q sudo curl util-linux procps-ng \
+                  && printf "#!/bin/sh\nexit 0\n" > "$(command -v sysctl)"' ;;
+    *) echo "Usage: $0 <ubuntu|fedora>" >&2; exit 2 ;;
+esac
+
+docker run --rm -v "$ROOT:/repo:ro" \
+    -e CHEZMOI_NAME=Test -e CHEZMOI_EMAIL=test@example.com "$IMAGE" bash -c "
+    set -e
+    $PREP
+    useradd -m tester
+    echo 'tester ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/tester
+    su tester -c 'cd /repo && ./bootstrap.sh --only 10,20,25,30,50'
+"
+```
+
+Be careful with what you install in `PREP`. Each program there is one that the test can't miss.
+
+</Accordion>
+
+**CI does this in every PR, for both systems.** It really downloads and installs the programs, and it takes less than 4 minutes: between 2:10 and 2:53 for Ubuntu, and between 2:33 and 3:42 for Fedora. The desktop apps have their own test, in a virtual machine and only when that part changes, because Flatpak doesn't work well inside a container.
+
+It finds two kinds of problems:
+
+* **The ones I create**, like using a program before installing it.
+* **The ones that come from outside**, like a package that changes its name, or a URL that doesn't exist anymore.
+
+The second kind is the one that breaks old scripts. You didn't change anything, and it doesn't work.
 
 {/* TODO Villoro: CI only runs on PRs, so an outside change is only found with the next PR. Would a weekly scheduled run make sense? If you add it, the post gets better. */}
 
+> [!tip] Your repo doesn't change, but the internet does
+> If you don't change the repo often, add a run every week to the CI. If not, you will find the broken URL the day you have a new computer on the table.
+
 ## What the containers didn't find
+
+![What each test can see](../../images/posts/2026/9999-workstation-tests.svg)
 
 Then I ran it on the real Fedora laptop. All the steps finished, but there were things that no container could tell me:
 
-* **`git` wasn't installed.** You need it to clone the repo with the script. Now it's the first line of the README.
-* **Docker and Tailscale were installed but not running.** A container has no services, so the test couldn't see it.
-* **Firefox was still the default browser.**
-* **Brave asked me to create a password for a keyring** the first time I opened it.
-* **New programs weren't found** until I opened another terminal.
+| Problem | Why the test didn't see it | Now |
+| :--- | :--- | :--- |
+| `git` wasn't installed, and you need it to clone the repo | The repo was already in the container | The first line of the README |
+| Docker and Tailscale were installed but not running | A container has no services | The script starts them |
+| Firefox was still the default browser | There is no desktop | The script changes it |
+| Brave asked me to create a password for a keyring | There is no desktop | The script starts it without a keyring |
+| New programs weren't found until I opened another terminal | The test opens a new one | It's in the docs |
 
-None of them is serious, but you lose time with each one. All of them is now fixed in the script or written in the docs, with the version of the system.
+None of them is serious, but you lose time with each one.
 
-> [!note]
-> There are also things I don't test: the desktop, the drivers and Secure Boot. For those there is a checklist to follow on the real machine.
+> [!important] Write down the version
+> Each problem is in the docs with the symptom, the cause, the fix and **the version of the system**. In two years, the version is what will tell me if the note is still useful.
 
-## When it doesn't work
+There are also things I don't test: the drivers, the desktop and Secure Boot. For those there is a checklist to follow on the real machine.
 
-Each run saves its log in `logs/`. If something fails on another computer, that file has everything. I added this for me, but it's also great for AI agents: I give them the log and they usually find the problem without more questions.
+## Two things that I learned
 
-And one bad experience about `curl | sh`, which many programs recommend: if the connection drops in the middle, **the shell runs half of the script**. Now I download it first, with retries, and run it only when it's complete.
+### Don't pipe curl to sh
 
-{/* TODO Villoro: lib.sh has this protection (run_remote_script), but I don't know if it really happened to you. Is "bad experience" right, or was it only prevention? */}
+Many programs tell you to install them like this:
+
+```bash
+curl -fsSL https://example.com/install.sh | sh
+```
+
+> [!failure] Problem: the shell runs what has arrived
+> The shell doesn't wait for the end of the download. If the connection drops in the middle, it has already run the first part, and **it can also run the last line, if what is left is still a valid command**.
+
+![The connection drops in the middle](../../images/posts/2026/9999-workstation-curl-sh.svg)
+
+I tested it with a small server that cuts the answer, and a script that only prints the command:
+
+```text
+$ curl -fsSL http://localhost:18999/full | sh
+WOULD RUN: rm -rf /home/me/.cache/old-app
+
+$ curl -fsSL http://localhost:18999/cut | sh
+curl: (18) end of response with 16 bytes missing
+WOULD RUN: rm -rf /home/me
+```
+
+And the exit code of the second one was 0, so your script would continue as if everything was fine.
+
+> [!success] Fix: download it first
+> With a file, `curl` ends with an error if the download is cut, and nothing runs:
+>
+> ```bash
+> tmp="$(mktemp)"
+> curl -fsSL --retry 4 -o "$tmp" https://example.com/install.sh && sh "$tmp"
+> ```
+
+> [!note] Good installers protect you
+> Many of them put everything inside a function, and call it in the last line. If the file is cut, the function is never called. I tested that too, and nothing runs. But you don't know if yours does it until you read it.
+
+### Save the log of each run
+
+Each real run saves its log in `logs/`. If something fails on another computer, that file has everything. I added this for me, but it's also great for AI agents: I give them the log, and they usually find the problem without more questions.
 
 ## Is it worth it?
 
@@ -150,4 +272,11 @@ If you have one computer and you keep it for 5 years, probably not. A list of pr
 
 For me it is, for a reason I didn't expect. **I use it much more to change my computers than to install them.** When I find a tool that I like, I add it to the repo, and the other computer gets it the next time I run the script there. The last change was sharing the config of my AI agents, and it was one more step.
 
-If you want to start, don't write the whole thing. Write step 10: a text file with your packages, and a loop that installs them. Add the next one the day you need it.
+If you are also changing how you work with Python, step 30 is where I install uv. I wrote about it in <FancyLink linkText="Astral: uv and ruff" url="https://villoro.com/blog/astral-tools-uv-and-ruff/" dark="true"/>.
+
+## Conclusion
+
+The script is the easy part. What makes it useful is that **something runs it from zero in every change, and that something isn't me**.
+
+> [!tip] How to start
+> Don't write the whole thing. Write step 10: a text file with your packages, and a loop that installs them. Test it in a container the same day. Add the next step the day you need it.
