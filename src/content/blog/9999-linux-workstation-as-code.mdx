@@ -26,7 +26,7 @@ cd ~/GIT/linux-workstation
 ```
 
 > [!abstract]
-> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers this takes 3 minutes and costs nothing. And accept that they don't see everything: on the first real laptop I found 5 problems that they had missed.
+> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers this takes 3 minutes and costs nothing. And accept that they don't see everything: this post has a list of 5 problems that they missed.
 
 ## The structure
 
@@ -61,6 +61,9 @@ The numbers have gaps, so I can add a step in the middle. And they are useful to
 ./bootstrap.sh --dry-run      # only list the steps
 ./bootstrap.sh --only 10,30   # run two of them
 ```
+
+> [!warning] It's my setup
+> The repo has my apps and my choices, and some steps change important things. For example, step 16 changes the boot menu of a computer that also has Windows. Look at the list with `--dry-run`, and copy the parts that you like.
 
 ## Four rules
 
@@ -165,7 +168,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "${1:-}" in
     ubuntu) IMAGE=ubuntu:24.04
-            PREP='apt-get update -qq && apt-get install -y -qq sudo curl ca-certificates' ;;
+            PREP='userdel -r ubuntu 2>/dev/null; apt-get update -qq \
+                  && apt-get install -y -qq sudo curl ca-certificates' ;;
     fedora) IMAGE=fedora:43
             # some packages change kernel settings, and a container can't:
             # replace sysctl with a program that does nothing
@@ -178,7 +182,7 @@ docker run --rm -v "$ROOT:/repo:ro" \
     -e CHEZMOI_NAME=Test -e CHEZMOI_EMAIL=test@example.com "$IMAGE" bash -c "
     set -e
     $PREP
-    useradd -m tester
+    useradd -u $(id -u) -m tester      # the same user id as here, to be able to read the repo
     echo 'tester ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/tester
     su tester -c 'cd /repo && ./bootstrap.sh --only 10,20,25,30,50'
 "
@@ -260,7 +264,7 @@ And the exit code of the second one was 0, so your script would continue as if e
 > ```
 
 > [!note] Good installers protect you
-> Many of them put everything inside a function, and call it in the last line. If the file is cut, the function is never called. I tested that too, and nothing runs. But you don't know if yours does it until you read it.
+> Many of them put everything inside a function, and call it in the last line. If the file is cut before that line, the function is never called. I tested that too, and nothing runs. But you don't know if yours does it until you read it.
 
 ### Save the log of each run
 
