@@ -4,6 +4,9 @@ Ideas for posts that come from three repos: `vnas` (my NAS), `linux-workstation`
 This file is only the index. Each post has its own PR on top of this one, with a first full draft, so any of them can be
 merged, changed or dropped without touching the others.
 
+The drafts are complete proposals: diagrams, charts, code and numbers measured on the real machines. What I couldn't
+verify, or needs Villoro's opinion, is a `TODO Villoro` comment in the text.
+
 Titles are working titles. The number is the order I would publish them in, not a dependency.
 
 ## The NAS
@@ -18,7 +21,7 @@ Titles are working titles. The number is the order I would publish them in, not 
 
 ### 2. 19 Containers on a Small NAS: an Architecture Overview
 
-- **Idea:** 19 containers fit in 8 GB of RAM, and stay easy to understand if every network has one reason to exist.
+- **Idea:** 19 containers use about 3 GB of memory, and stay easy to understand if every network has one reason to exist.
 - **Content:** a map of all the containers, what each one does, which Docker networks join them, the shared Postgres,
   what runs on the host instead of in Docker, and memory use per container.
 - **Draft:** #458
@@ -43,7 +46,7 @@ Titles are working titles. The number is the order I would publish them in, not 
 ### 5. Passwords in Git, Encrypted
 
 - **Idea:** for a home server or a small team, SOPS + age is enough. No need for a secrets server.
-- **Content:** how it works, deploying without a plaintext `.env`, what happens if each key is lost, a CI check, and
+- **Content:** how it works, deploying without a plaintext `.env`, what happens if each key is lost (or removed), a CI check, and
   how AI agents use the secrets without printing them.
 - **Draft:** #462
 - **Slug / category:** `secrets-in-git-sops-age` / `cloud_devops`.
