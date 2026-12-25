@@ -1,61 +1,74 @@
-<svg viewBox="0 0 1600 580" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg viewBox="0 0 1600 660" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">One repo, linked into every tool</title>
+  <desc id="d">AGENTS.md and the skills live in one repo. A script links them in the folders where Claude Code and Codex look for them.</desc>
   <style>
     .card { fill: #ffffff; }
-    .ttl { fill: #3a76ff; }
-    .txt { fill: #1f2333; }
+    .ttl, .txt { fill: #1f2333; }
     .mut { fill: #6a6e82; }
-    .gln { stroke: #6a6e82; }
-    .zbg { fill: #f3f5fb; }
-    .box { fill: #ffffff; stroke: #a6accb; }
-    .blu { fill: #e7eeff; stroke: #3a76ff; }
-    .off { fill: #eceff7; stroke: #a6accb; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
     @media (prefers-color-scheme: dark) {
       .card { fill: #171a2b; }
-      .ttl { fill: #e8eaf6; }
-      .txt { fill: #e8eaf6; }
+      .ttl, .txt { fill: #e8eaf6; }
       .mut { fill: #b4afb6; }
-      .gln { stroke: #9aa0b5; }
-      .zbg { fill: #23263a; }
-      .box { fill: #2f334d; stroke: #6a6e82; }
-      .blu { fill: #22356b; stroke: #3a76ff; }
-      .off { fill: #1d2033; stroke: #6a6e82; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
     }
   </style>
   <defs>
-    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
-    </marker>
-    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
-    </marker>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
   </defs>
-
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
-  <rect width="1600" height="580" rx="24" class="card"/>
-  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One repo, linked into every tool</text>
-  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">Editing a file in the repo changes both tools at once</text>
-  <rect x="60" y="190" width="420" height="330" rx="12" class="blu" stroke-width="2.5"/>
-  <text x="270.0" y="298" text-anchor="middle" font-size="22" font-weight="700" class="txt">Private repo</text>
-  <text x="270.0" y="325" text-anchor="middle" font-size="18" font-weight="400" class="mut">AGENTS.md: rules for every session</text>
-  <text x="270.0" y="352" text-anchor="middle" font-size="18" font-weight="400" class="mut">ABOUT.md: who I am</text>
-  <text x="270.0" y="379" text-anchor="middle" font-size="18" font-weight="400" class="mut">skills/v-*: loaded when needed</text>
-  <text x="270.0" y="406" text-anchor="middle" font-size="18" font-weight="400" class="mut">agents/: subagents</text>
-  <text x="270.0" y="433" text-anchor="middle" font-size="18" font-weight="400" class="mut">install.sh</text>
-  <rect x="640" y="190" width="380" height="130" rx="12" class="box" stroke-width="2.5"/>
-  <text x="830.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Claude Code</text>
-  <text x="830.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.claude/CLAUDE.md</text>
-  <text x="830.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.claude/skills/</text>
-  <rect x="640" y="390" width="380" height="130" rx="12" class="box" stroke-width="2.5"/>
-  <text x="830.0" y="437" text-anchor="middle" font-size="22" font-weight="700" class="txt">Codex</text>
-  <text x="830.0" y="464" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.codex/AGENTS.md</text>
-  <text x="830.0" y="491" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.agents/skills/</text>
-  <rect x="1180" y="190" width="360" height="330" rx="12" class="box" stroke-width="2.5"/>
-  <text x="1360.0" y="337" text-anchor="middle" font-size="22" font-weight="700" class="txt">Any project</text>
-  <text x="1360.0" y="364" text-anchor="middle" font-size="18" font-weight="400" class="mut">its own AGENTS.md wins</text>
-  <text x="1360.0" y="391" text-anchor="middle" font-size="18" font-weight="400" class="mut">when the two disagree</text>
-  <polyline points="480,255 637,255" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
-  <polyline points="480,455 637,455" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
-  <text x="558" y="360" text-anchor="middle" font-size="20" font-weight="400" class="mut">symlinks</text>
-  <polyline points="1020,255 1177,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
-  <polyline points="1020,455 1177,455" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <rect width="1600" height="660" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One repo, linked into every tool</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">blue: my rules. The tools read the same file, there are no copies</text>
+  <rect x="60" y="160" width="480" height="420" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="198" text-anchor="start" font-size="22" font-weight="700" class="txt">My private repo</text>
+  <rect x="90" y="225" width="420" height="95" rx="12" class="b" stroke-width="2.5"/>
+  <text x="300.0" y="269" text-anchor="middle" font-size="23" font-weight="700" class="bt">AGENTS.md</text>
+  <text x="300.0" y="296" text-anchor="middle" font-size="19" font-weight="400" class="bt">rules for every session</text>
+  <rect x="90" y="340" width="420" height="95" rx="12" class="b" stroke-width="2.5"/>
+  <text x="300.0" y="384" text-anchor="middle" font-size="23" font-weight="700" class="bt">skills/</text>
+  <text x="300.0" y="411" text-anchor="middle" font-size="19" font-weight="400" class="bt">one folder for each kind of task</text>
+  <rect x="90" y="455" width="420" height="95" rx="12" class="box" stroke-width="2.5"/>
+  <text x="300.0" y="499" text-anchor="middle" font-size="23" font-weight="700" class="txt">install.sh</text>
+  <text x="300.0" y="526" text-anchor="middle" font-size="19" font-weight="400" class="mut">creates the links</text>
+  <rect x="860" y="160" width="680" height="195" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="884" y="198" text-anchor="start" font-size="22" font-weight="700" class="txt">Claude Code</text>
+  <rect x="890" y="215" width="300" height="110" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1040.0" y="266" text-anchor="middle" font-size="20" font-weight="700" class="txt">~/.claude/CLAUDE.md</text>
+  <text x="1040.0" y="292" text-anchor="middle" font-size="18" font-weight="400" class="mut">every session</text>
+  <rect x="1210" y="215" width="300" height="110" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="266" text-anchor="middle" font-size="20" font-weight="700" class="txt">~/.claude/skills/</text>
+  <text x="1360.0" y="292" text-anchor="middle" font-size="18" font-weight="400" class="mut">when needed</text>
+  <rect x="860" y="385" width="680" height="195" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="884" y="423" text-anchor="start" font-size="22" font-weight="700" class="txt">Codex</text>
+  <rect x="890" y="440" width="300" height="110" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1040.0" y="491" text-anchor="middle" font-size="20" font-weight="700" class="txt">~/.codex/AGENTS.md</text>
+  <text x="1040.0" y="517" text-anchor="middle" font-size="18" font-weight="400" class="mut">every session</text>
+  <rect x="1210" y="440" width="300" height="110" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="491" text-anchor="middle" font-size="20" font-weight="700" class="txt">~/.agents/skills/</text>
+  <text x="1360.0" y="517" text-anchor="middle" font-size="18" font-weight="400" class="mut">when needed</text>
+  <polyline points="542,340 700,340 700,260 857,260" fill="none" class="bln" stroke-width="2.5" marker-end="url(#bln)"/>
+  <polyline points="542,400 700,400 700,480 857,480" fill="none" class="bln" stroke-width="2.5" marker-end="url(#bln)"/>
+  <text x="620" y="325" text-anchor="middle" font-size="21" font-weight="600" class="bt">symlinks</text>
+  <text x="800" y="630" text-anchor="middle" font-size="21" font-weight="400" class="mut">I edit a file once, and both tools have it in the next session</text>
 </svg>

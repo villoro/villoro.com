@@ -1,0 +1,64 @@
+<svg viewBox="0 0 1600 560" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A correction becomes a rule</title>
+  <desc id="d">I correct an agent, it proposes a rule in a PR, I review it, and every tool on every computer has it.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="560" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">A correction becomes a rule</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the first time I correct it. The second time it should already know</text>
+  <rect x="60" y="210" width="300" height="150" rx="12" class="a" stroke-width="2.5"/>
+  <text x="210.0" y="268" text-anchor="middle" font-size="24" font-weight="700" class="at">I correct it</text>
+  <text x="210.0" y="295" text-anchor="middle" font-size="19" font-weight="400" class="at">"don't wait with</text>
+  <text x="210.0" y="322" text-anchor="middle" font-size="19" font-weight="400" class="at">while True"</text>
+  <rect x="440" y="210" width="300" height="150" rx="12" class="box" stroke-width="2.5"/>
+  <text x="590.0" y="268" text-anchor="middle" font-size="24" font-weight="700" class="txt">It opens a PR</text>
+  <text x="590.0" y="295" text-anchor="middle" font-size="19" font-weight="400" class="mut">one rule, with</text>
+  <text x="590.0" y="322" text-anchor="middle" font-size="19" font-weight="400" class="mut">an example</text>
+  <rect x="820" y="210" width="300" height="150" rx="12" class="box" stroke-width="2.5"/>
+  <text x="970.0" y="268" text-anchor="middle" font-size="24" font-weight="700" class="txt">I review it</text>
+  <text x="970.0" y="295" text-anchor="middle" font-size="19" font-weight="400" class="mut">shorter, or</text>
+  <text x="970.0" y="322" text-anchor="middle" font-size="19" font-weight="400" class="mut">not needed</text>
+  <rect x="1200" y="210" width="300" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1350.0" y="268" text-anchor="middle" font-size="24" font-weight="700" class="gt">Merged</text>
+  <text x="1350.0" y="295" text-anchor="middle" font-size="19" font-weight="400" class="gt">both tools, after a</text>
+  <text x="1350.0" y="322" text-anchor="middle" font-size="19" font-weight="400" class="gt">pull on each computer</text>
+  <polyline points="362,285 437,285" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="742,285 817,285" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="1122,285 1197,285" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="1350,362 1350,455 210,455 210,363" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gln)"/>
+  <text x="780" y="440" text-anchor="middle" font-size="21" font-weight="600" class="mut">next session, any repo</text>
+</svg>
