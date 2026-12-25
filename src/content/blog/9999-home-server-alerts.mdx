@@ -134,7 +134,7 @@ Not everything is a job. A disk can be almost full with all the backups working.
 | Every container is running, and not unhealthy for a long time | `docker inspect` |
 | The UPS answers | <FancyLink linkText="NUT" url="https://networkupstools.org/"/> |
 
-One check with a list is better than 20 checks. When something big fails, I get one e-mail and not ten. It also has a `--dry-run` that only prints the report.
+One check with a list is better than 20 checks. When something big fails, I get one e-mail and not ten. It also has a `--dry-run`, that prints the report without sending anything.
 
 > [!tip] Don't write the list of containers
 > The script asks Docker for all of them. When I add a new app, it's monitored from the first day. A list written by hand is right only until the next app.
@@ -157,10 +157,12 @@ for unit in docker tailscaled smbd ssh; do
     systemctl is-active -q "$unit" || problems+=("service $unit is not running")
 done
 
-while read -r name state; do
-    # this only looks if it runs, not if it's healthy
+while read -r name state restart code; do
+    # a container that runs once, like an init, is fine if it ended well
+    [[ "$state" == exited && "$restart" == no && "$code" == 0 ]] && continue
     [[ "$state" == running ]] || problems+=("container $name is $state")
-done < <(docker ps -a --format '{{.Names}} {{.State}}')
+done < <(docker ps -aq | xargs -r docker inspect -f \
+    '{{.Name}} {{.State.Status}} {{.HostConfig.RestartPolicy.Name}} {{.State.ExitCode}}')
 
 if (( ${#problems[@]} )); then
     printf '%s\n' "${problems[@]}"
@@ -224,6 +226,4 @@ If you work with data pipelines, this is the same idea as in <FancyLink linkText
 The tools here are small: a free service, a wrapper of a few lines and a script with a list. What makes the difference is the question behind each alert: **if I get this e-mail, what will I do?** If the answer is "nothing", the alert is wrong.
 
 > [!tip] Start with one
-> Take the job that would hurt the most if it stopped, which is probably your backup. Create one check and add one `curl` at the end of the script. That covers the worst case, and it takes five minutes.
-
-{/* TODO Villoro: "five minutes" is my guess. */}
+> Take the job that would hurt the most if it stopped, which is probably your backup. Create one check and add one `curl` at the end of the script. That already covers the worst case.
