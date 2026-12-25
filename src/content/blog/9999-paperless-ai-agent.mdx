@@ -1,0 +1,139 @@
+---
+slug: paperless-ai-agent
+title: Filing 1,800 Documents With an AI Agent
+meta_title: How I moved 1,800 documents to Paperless-ngx with an AI agent
+description: I moved 18 years of invoices, payslips and contracts to Paperless-ngx in two days with an AI agent. What made it work were written rules, a tool that enforces the important ones, and a way to say "I don't know".
+date: 2026-12-25
+writing_date: 2026-12-25
+category: AI
+tags: [AI, Paperless, NAS, Automation]
+draft: true
+---
+
+{/* Author notes. Sources: vnas docs/documents.md, docs/history.md, stacks/paperless/inbox.md and inbox.py. All the names in the examples are made up: no banks, employers, addresses or people. Keep it like that. */}
+
+## 18 years of files
+
+I've always been careful with my documents. Since 2008 I keep every invoice, payslip and contract in folders by year, with a name like this:
+
+```text
+2024_03_15 Dentist - Some Clinic (60_00 €) [F-1234].pdf
+```
+
+The date goes first, then what it is, the company, the amount and the invoice number. It works, but only if you know the year. To answer "what did I pay for the motorbike in total?" I had to open many folders.
+
+<FancyLink linkText="Paperless-ngx" url="https://docs.paperless-ngx.com/"/> solves this. It's an open source app that reads each document, makes the text searchable, and stores data about it: company, type, amount. The problem was to fill in that data for about 1,800 files.
+
+> [!abstract]
+> An AI agent did the filing in two days. **It worked because the rules were written, the tool didn't let it break the important ones, and it had a way to say "I don't know".**
+
+## Decide the structure first
+
+Before moving anything I wrote a document with the decisions. I think it was the best time I spent in the whole project. These are the ones that matter:
+
+* **Folders are for browsing, data is for finding.** Eight folders are enough: banks, work, homes, vehicles, health, personal, and so on. Anything finer is a field.
+* **By purpose, not by sender.** The insurance of the motorbike goes with the motorbike, not with the insurance company.
+* **The same fact in one place only.** If there is a field for the home, there is no tag for the home. If there are two, one day they won't match.
+* **The file name is built from the data.** If I fix the amount, the file is renamed.
+* **There is an "Other" folder.** Nothing has to be forced into a category.
+
+## How the agent works
+
+Every new document gets an `Inbox` tag. Then I say "review the inbox", and the agent follows a file of instructions in my repo:
+
+1. A small tool lists the documents of the inbox: the original name, the text, the current data, and the values that already exist.
+2. The agent decides the data for each one, and writes it in a JSON file.
+3. The tool checks the file with `--dry-run`, and then applies it.
+4. It prints the name before and after for each document.
+
+```json
+[
+  {
+    "id": 412,
+    "title": "Dentist",
+    "correspondent": "Some Clinic",
+    "document_type": "Invoice",
+    "storage_path": "Health",
+    "amount": 60.00,
+    "invoice_id": "F-1234"
+  }
+]
+```
+
+The agent never talks to Paperless directly. **It only writes a list of changes, and the tool applies it.** I can read the list before, and the tool can say no.
+
+## Rules in the text, limits in the code
+
+I had two kinds of rules, and I treat them in a different way.
+
+**The ones that need judgment are in the instructions.** For example: "the amount is the total paid. If there isn't a clear total, leave it empty. Never calculate it". Or: "use the company name that people use, not the legal one".
+
+**The ones that can't fail are in the code.** The most important one is the date. If a file name starts with a date, I wrote it, and it's usually the day I paid. The document may show three other dates. So the tool refuses to change a date of mine, unless the change is marked as confirmed by me.
+
+> [!tip]
+> If breaking a rule would be hard to notice, don't leave it in the prompt. Put it in the tool.
+
+## "I don't know" is a valid answer
+
+An agent always gives you an answer, and with 1,800 documents you won't check all of them. So I gave it a way out: when something isn't clear, it fills in the rest, adds a `TODO` tag, and leaves the question as a note in the document.
+
+* `Inbox` means "nobody has looked at this".
+* `TODO` means "reviewed, but there is a question".
+
+This changed the work for me, because **I only had to look at the questions**. And many answers became a new rule in the instructions, so the same question didn't come again.
+
+Some of them were things that only I could know:
+
+* A statement dated `2008_11_31`. That day doesn't exist. It was the one from October.
+* Several transfers of the same amount on the same day. They looked like duplicates, but they were payments to different friends.
+
+If the agent had "fixed" these two, I would have never known.
+
+## The order matters
+
+1. **20 documents that cover every strange case**: a date with only the month, a negative amount, another currency, no company.
+2. **The current year**, about 120 files.
+3. **The rest, one year at a time, from new to old.**
+
+New documents first, because they are the ones I search for, and because the old ones can copy their names and types.
+
+For the big groups with a regular name, like 10 years of bank statements, the agent didn't read them one by one. It wrote a script with the rules, and only looked at the ones that didn't match. **A script makes the same decision every time**, and I can review it once.
+
+## Check it with something that isn't the agent
+
+At the end I had one question: is everything there? I didn't want to ask the agent and believe it. So a script compared the checksum of each original file with the ones in Paperless.
+
+All of them were there. It also found the groups of identical files with different names, 19 in total.
+
+And a rule for the whole process: **copy, never move.** All the original files stay in their folder until I restore Paperless from a backup and see that it works.
+
+## What went wrong
+
+* **The API ignores a filter without telling you.** I tried to find documents by checksum. Paperless doesn't support that filter in the API, and it returned an empty list instead of an error. It looked like files were missing.
+* **Too many logins.** Each command logged in again, and Paperless blocked us with a 429. Now several commands share one login.
+* **A PDF that killed the OCR.** It was a manual where all the text was drawings, and the system killed the process. I replaced it with a lighter version.
+* **Who can see what.** I share some documents with my partner. In Paperless, a document without an owner is visible for everybody, and an admin sees everything. So every document gets an owner, and my daily user is not an admin.
+
+{/* TODO Villoro: the last bullet mentions your partner (no name). Keep it? */}
+
+## What about privacy?
+
+It's the obvious question, since these are my most personal documents. Paperless runs at home and it's only reachable through my VPN. But **the agent reads the text of the documents, and that text goes to the company that runs the model.**
+
+I accepted it for this. If you don't, the same process works with a local model, or with an agent that only sees file names, since a good name already has most of the data. In my case, the files with a regular name were filed by a script, without reading their text one by one.
+
+{/* TODO Villoro: this is the most sensitive paragraph. The sources don't say how you thought about it, so the "I accepted it" is mine. Please rewrite it with your real opinion. */}
+
+## Was it worth it?
+
+It took two days for something I would have never done by hand. Now the question about the motorbike is one search.
+
+**Most of the value was in writing down rules that were only in my head**, and those rules would also help a person. New documents follow the same path: I drop them in a folder, and from time to time I say "review the inbox".
+
+## Summary
+
+* Decide the structure before you start, and write why.
+* Let the agent propose changes, and a tool apply them.
+* Put in the code the rules that can't fail.
+* Give it a way to say "I don't know".
+* Check the result with something that isn't the agent.
