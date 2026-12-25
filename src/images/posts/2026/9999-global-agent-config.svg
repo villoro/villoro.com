@@ -1,0 +1,61 @@
+<svg viewBox="0 0 1600 580" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <style>
+    .card { fill: #ffffff; }
+    .ttl { fill: #3a76ff; }
+    .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .gln { stroke: #6a6e82; }
+    .zbg { fill: #f3f5fb; }
+    .box { fill: #ffffff; stroke: #a6accb; }
+    .blu { fill: #e7eeff; stroke: #3a76ff; }
+    .off { fill: #eceff7; stroke: #a6accb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl { fill: #e8eaf6; }
+      .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .gln { stroke: #9aa0b5; }
+      .zbg { fill: #23263a; }
+      .box { fill: #2f334d; stroke: #6a6e82; }
+      .blu { fill: #22356b; stroke: #3a76ff; }
+      .off { fill: #1d2033; stroke: #6a6e82; }
+    }
+  </style>
+  <defs>
+    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
+    </marker>
+    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
+    </marker>
+  </defs>
+
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="580" rx="24" class="card"/>
+  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One repo, linked into every tool</text>
+  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">Editing a file in the repo changes both tools at once</text>
+  <rect x="60" y="190" width="420" height="330" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="270.0" y="298" text-anchor="middle" font-size="22" font-weight="700" class="txt">Private repo</text>
+  <text x="270.0" y="325" text-anchor="middle" font-size="18" font-weight="400" class="mut">AGENTS.md: rules for every session</text>
+  <text x="270.0" y="352" text-anchor="middle" font-size="18" font-weight="400" class="mut">ABOUT.md: who I am</text>
+  <text x="270.0" y="379" text-anchor="middle" font-size="18" font-weight="400" class="mut">skills/v-*: loaded when needed</text>
+  <text x="270.0" y="406" text-anchor="middle" font-size="18" font-weight="400" class="mut">agents/: subagents</text>
+  <text x="270.0" y="433" text-anchor="middle" font-size="18" font-weight="400" class="mut">install.sh</text>
+  <rect x="640" y="190" width="380" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="830.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Claude Code</text>
+  <text x="830.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.claude/CLAUDE.md</text>
+  <text x="830.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.claude/skills/</text>
+  <rect x="640" y="390" width="380" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="830.0" y="437" text-anchor="middle" font-size="22" font-weight="700" class="txt">Codex</text>
+  <text x="830.0" y="464" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.codex/AGENTS.md</text>
+  <text x="830.0" y="491" text-anchor="middle" font-size="18" font-weight="400" class="mut">~/.agents/skills/</text>
+  <rect x="1180" y="190" width="360" height="330" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="337" text-anchor="middle" font-size="22" font-weight="700" class="txt">Any project</text>
+  <text x="1360.0" y="364" text-anchor="middle" font-size="18" font-weight="400" class="mut">its own AGENTS.md wins</text>
+  <text x="1360.0" y="391" text-anchor="middle" font-size="18" font-weight="400" class="mut">when the two disagree</text>
+  <polyline points="480,255 637,255" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <polyline points="480,455 637,455" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <text x="558" y="360" text-anchor="middle" font-size="20" font-weight="400" class="mut">symlinks</text>
+  <polyline points="1020,255 1177,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <polyline points="1020,455 1177,455" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+</svg>
