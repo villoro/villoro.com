@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">A deploy with and without a .env file</title>
-  <desc id="d">With a .env file the password is on the disk of the server all the time. With sops exec-env it only exists in memory and in the container.</desc>
+  <desc id="d">With a .env file the password is on the disk of the server all the time. With sops exec-env it is only decrypted in memory, and passed to the container.</desc>
   <style>
     .card { fill: #ffffff; }
     .ttl, .txt { fill: #1f2333; }
@@ -39,7 +39,7 @@
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="640" rx="24" class="card"/>
   <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">A deploy with and without a .env file</text>
-  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">red: the password is in plain text on a disk</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">red: a file with the passwords in plain text</text>
   <text x="60" y="170" text-anchor="start" font-size="25" font-weight="700" class="txt">With a .env file</text>
   <rect x="60" y="195" width="300" height="100" rx="12" class="r" stroke-width="2.5"/>
   <text x="210.0" y="242" text-anchor="middle" font-size="22" font-weight="700" class="rt">My computer</text>
@@ -74,5 +74,5 @@
   <rect x="1240" y="420" width="300" height="100" rx="12" class="box" stroke-width="2.5"/>
   <text x="1390.0" y="467" text-anchor="middle" font-size="22" font-weight="700" class="txt">Container</text>
   <text x="1390.0" y="493" text-anchor="middle" font-size="18" font-weight="400" class="mut">environment</text>
-  <text x="800" y="585" text-anchor="middle" font-size="21" font-weight="400" class="mut">In both cases the container has the password: root can still see it with docker inspect</text>
+  <text x="800" y="585" text-anchor="middle" font-size="21" font-weight="400" class="mut">In both cases Docker knows the password of the container: root can see it with docker inspect</text>
 </svg>
