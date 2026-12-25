@@ -1,0 +1,61 @@
+<svg viewBox="0 0 1600 580" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">An agent can use a password without seeing it</title>
+  <desc id="d">The agent writes a command with the name of the variable. sops decrypts it only for that command, and the agent gets the answer of the app.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="580" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">An agent can use a password without seeing it</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">amber: what goes to the company that runs the model</text>
+  <rect x="60" y="190" width="330" height="150" rx="12" class="a" stroke-width="2.5"/>
+  <text x="225.0" y="248" text-anchor="middle" font-size="25" font-weight="700" class="at">AI agent</text>
+  <text x="225.0" y="276" text-anchor="middle" font-size="20" font-weight="400" class="at">writes the name:</text>
+  <text x="225.0" y="304" text-anchor="middle" font-size="20" font-weight="400" class="at">$API_KEY</text>
+  <polyline points="392,240 567,240" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <text x="480" y="224" text-anchor="middle" font-size="20" font-weight="400" class="mut">command</text>
+  <rect x="570" y="190" width="400" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="770.0" y="248" text-anchor="middle" font-size="25" font-weight="700" class="gt">sops exec-env</text>
+  <text x="770.0" y="276" text-anchor="middle" font-size="20" font-weight="400" class="gt">puts the value in the</text>
+  <text x="770.0" y="304" text-anchor="middle" font-size="20" font-weight="400" class="gt">environment of one command</text>
+  <polyline points="972,240 1147,240" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <text x="1060" y="224" text-anchor="middle" font-size="20" font-weight="400" class="mut">with the value</text>
+  <rect x="1150" y="190" width="390" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1345.0" y="262" text-anchor="middle" font-size="25" font-weight="700" class="gt">The app</text>
+  <text x="1345.0" y="290" text-anchor="middle" font-size="20" font-weight="400" class="gt">checks the key</text>
+  <polyline points="1345,342 1345,450 225,450 225,343" fill="none" class="aln" stroke-width="2.5" marker-end="url(#aln)"/>
+  <text x="785" y="435" text-anchor="middle" font-size="21" font-weight="600" class="at">only the answer comes back</text>
+  <text x="800" y="525" text-anchor="middle" font-size="21" font-weight="400" class="mut">The value is never in the conversation, unless the command prints it</text>
+</svg>

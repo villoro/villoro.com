@@ -1,60 +1,66 @@
-<svg viewBox="0 0 1600 590" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Who can read a secret</title>
+  <desc id="d">My computer and the NAS have their own age key and can decrypt. The git repo and GitHub only see names and encrypted values. KeePass keeps a copy of both keys.</desc>
   <style>
     .card { fill: #ffffff; }
-    .ttl { fill: #3a76ff; }
-    .txt { fill: #1f2333; }
+    .ttl, .txt { fill: #1f2333; }
     .mut { fill: #6a6e82; }
-    .gln { stroke: #6a6e82; }
-    .zbg { fill: #f3f5fb; }
-    .box { fill: #ffffff; stroke: #a6accb; }
-    .blu { fill: #e7eeff; stroke: #3a76ff; }
-    .off { fill: #eceff7; stroke: #a6accb; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
     @media (prefers-color-scheme: dark) {
       .card { fill: #171a2b; }
-      .ttl { fill: #e8eaf6; }
-      .txt { fill: #e8eaf6; }
+      .ttl, .txt { fill: #e8eaf6; }
       .mut { fill: #b4afb6; }
-      .gln { stroke: #9aa0b5; }
-      .zbg { fill: #23263a; }
-      .box { fill: #2f334d; stroke: #6a6e82; }
-      .blu { fill: #22356b; stroke: #3a76ff; }
-      .off { fill: #1d2033; stroke: #6a6e82; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
     }
   </style>
   <defs>
-    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
-    </marker>
-    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
-    </marker>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
   </defs>
-
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
-  <rect width="1600" height="590" rx="24" class="card"/>
-  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Who can read a secret</text>
-  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">The repo only ever has the encrypted version</text>
-  <rect x="60" y="200" width="340" height="130" rx="12" class="box" stroke-width="2.5"/>
-  <text x="230.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">My computer</text>
-  <text x="230.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">has its own age key</text>
-  <text x="230.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">edits secrets</text>
-  <rect x="630" y="200" width="340" height="130" rx="12" class="blu" stroke-width="2.5"/>
-  <text x="800.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">Git repo</text>
-  <text x="800.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">names are readable,</text>
-  <text x="800.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">values are encrypted</text>
-  <rect x="1200" y="200" width="340" height="130" rx="12" class="box" stroke-width="2.5"/>
-  <text x="1370.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">NAS</text>
-  <text x="1370.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">has its own age key</text>
-  <text x="1370.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">decrypts in memory</text>
-  <rect x="630" y="430" width="340" height="110" rx="12" class="box" stroke-width="2.5"/>
-  <text x="800.0" y="480" text-anchor="middle" font-size="22" font-weight="700" class="txt">KeePass</text>
-  <text x="800.0" y="507" text-anchor="middle" font-size="18" font-weight="400" class="mut">both private keys</text>
-  <polyline points="400,265 627,265" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
-  <text x="513" y="250" text-anchor="middle" font-size="19" font-weight="400" class="mut">sops file</text>
-  <polyline points="970,265 1197,265" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
-  <text x="1083" y="250" text-anchor="middle" font-size="19" font-weight="400" class="mut">git pull</text>
-  <polyline points="230,330 230,485 627,485" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#aR)"/>
-  <polyline points="1370,330 1370,485 973,485" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#aR)"/>
-  <text x="430" y="470" text-anchor="middle" font-size="19" font-weight="400" class="mut">copied by hand, once</text>
-  <text x="1170" y="470" text-anchor="middle" font-size="19" font-weight="400" class="mut">copied by hand, once</text>
+  <rect width="1600" height="640" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Who can read a secret</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">green: where it can be read. The repo only has the encrypted version</text>
+  <rect x="60" y="190" width="380" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="250.0" y="248" text-anchor="middle" font-size="25" font-weight="700" class="gt">My computer</text>
+  <text x="250.0" y="276" text-anchor="middle" font-size="20" font-weight="400" class="gt">its own private key</text>
+  <text x="250.0" y="304" text-anchor="middle" font-size="20" font-weight="400" class="gt">edits with sops</text>
+  <rect x="610" y="190" width="380" height="150" rx="12" class="box" stroke-width="2.5"/>
+  <text x="800.0" y="248" text-anchor="middle" font-size="25" font-weight="700" class="txt">Git repo</text>
+  <text x="800.0" y="276" text-anchor="middle" font-size="20" font-weight="400" class="mut">DB_PASSWORD=ENC[...]</text>
+  <text x="800.0" y="304" text-anchor="middle" font-size="20" font-weight="400" class="mut">readable names, encrypted values</text>
+  <rect x="1160" y="190" width="380" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1350.0" y="248" text-anchor="middle" font-size="25" font-weight="700" class="gt">Server</text>
+  <text x="1350.0" y="276" text-anchor="middle" font-size="20" font-weight="400" class="gt">its own private key</text>
+  <text x="1350.0" y="304" text-anchor="middle" font-size="20" font-weight="400" class="gt">decrypts in memory</text>
+  <polyline points="442,265 607,265" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <text x="525" y="248" text-anchor="middle" font-size="20" font-weight="400" class="mut">git push</text>
+  <polyline points="992,265 1157,265" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <text x="1075" y="248" text-anchor="middle" font-size="20" font-weight="400" class="mut">git pull</text>
+  <rect x="610" y="450" width="380" height="120" rx="12" class="g" stroke-width="2.5"/>
+  <text x="800.0" y="507" text-anchor="middle" font-size="25" font-weight="700" class="gt">Password manager</text>
+  <text x="800.0" y="535" text-anchor="middle" font-size="20" font-weight="400" class="gt">a copy of both private keys</text>
+  <polyline points="250,342 250,510 607,510" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gln)"/>
+  <polyline points="1350,342 1350,510 993,510" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#gln)"/>
+  <text x="430" y="495" text-anchor="middle" font-size="20" font-weight="400" class="mut">by hand, once</text>
+  <text x="1170" y="495" text-anchor="middle" font-size="20" font-weight="400" class="mut">by hand, once</text>
 </svg>
