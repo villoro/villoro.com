@@ -100,7 +100,7 @@ volumes:
       propagation: rslave
 ```
 
-`rslave` means that if the host mounts something inside that folder later, **the container sees it too, without a restart**. This is called <FancyLink linkText="mount propagation" url="https://docs.docker.com/engine/storage/bind-mounts/#configure-bind-propagation"/>, and it's a feature of <FancyLink linkText="the Linux kernel" url="https://docs.kernel.org/filesystems/sharedsubtree.html"/>. By default Docker uses `rprivate`, and then the container never sees the new mount.
+`rslave` means that if the host mounts something inside that folder later, **the container sees it too, without a restart**. This is called <FancyLink linkText="mount propagation" url="https://docs.docker.com/engine/storage/bind-mounts/#configure-bind-propagation"/>, and it's a feature of <FancyLink linkText="the Linux kernel" url="https://docs.kernel.org/filesystems/sharedsubtree.html"/>. By default Docker uses `rprivate`, and then the container never sees the new mount. The host side has to be `shared`, which is the default with systemd.
 
 To open the window, the host mounts the real disk on top of the empty folder:
 
@@ -143,7 +143,7 @@ WantedBy=timers.target
 Type=oneshot
 ExecStart=/opt/scripts/window.sh run      # mount, ask the apps to work, wait
 ExecStopPost=/opt/scripts/window.sh close # always: stop, umount, start
-TimeoutStartSec=95min
+TimeoutStartSec=100min
 ```
 
 And the script, without the part that talks to the apps:
@@ -228,7 +228,7 @@ These are the culprits that I found. **Two of them were my own scripts.**
 ![How a health check keeps a disk awake](../../images/posts/2026/9999-quiet-nas-idle-timer.svg)
 
 > [!success] Fix: ask only in the windows
-> Now it reads the SMART data only between 10:00 and 12:00, and between 16:00 and 18:00, when the disks are working anyway. If a disk starts to fail at night, I will know it some hours later. I accept that.
+> Now it reads the SMART data only between 10:00 and 12:00, and between 16:00 and 18:00, when the disks are working anyway. If a disk starts to fail at night, I will know it in the next window. I accept that.
 
 ### My setup script
 
@@ -257,12 +257,11 @@ The watcher has been running for one day, so this is a small sample. In 27.5 hou
 | 20:14 | 2 | Somebody opened the shared folder |
 | 22:57 | 1 | I don't know |
 
-{/* TODO Villoro: 1) the watcher started on 2026-12-24 at 08:54. Repeat the count before publishing, one week is a better number:
-journalctl -u vnas-hdd-watch --since "7 days ago" -o cat | grep -c "outside the window"
-2) at 15:24 filebrowser moved about 94 GB of a series to the media disk, and at 20:14 a Samba client read the share. I assume it was one of you. */}
+{/* TODO Villoro: the watcher started on 2026-12-24 at 08:54. Repeat the count before publishing, one week is a better number:
+journalctl -u vnas-hdd-watch --since "7 days ago" -o cat | grep -c "outside the window" */}
 
 > [!success] The apps are quiet
-> After 12:05, no app woke the disks by itself, except for one minute that I can't explain. So they can sleep from about 12:25 to 16:10, and from about 18:05 to 10:00 of the next day, unless somebody watches something.
+> After 12:05, no app woke the disks by itself, except for one minute that I can't explain. So they are free to sleep 20 minutes after the last job of each window, until the next one, unless somebody watches something.
 
 I haven't measured the hours of sleep or the power that I save, so **I can't give you a number of euros**.
 
@@ -287,4 +286,5 @@ hdparm -C /dev/disk/by-label/media     # "standby" is asleep, "active/idle" is a
 fuser -vm /srv/media                   # who has it open now
 mountpoint /mnt/media-gate             # "is not a mountpoint" means closed
 lsattr -d /mnt/media-gate              # the "i" is there if it's immutable
+findmnt -T /mnt/media-gate -o TARGET,PROPAGATION   # it has to be "shared"
 ```
