@@ -54,9 +54,7 @@ The fourth one is a feature of Paperless called <FancyLink linkText="storage pat
 {/* TODO Villoro: the real template is longer (precision of the date, amount and number of invoice). Do you want the real one here? */}
 
 > [!tip] Keep the old names
-> If one day I leave Paperless, I have a folder with good file names. That was my condition to start using it.
-
-{/* TODO Villoro: "that was my condition" is mine. Is it true? */}
+> If one day I leave Paperless, I have a folder with good file names.
 
 ## How the agent works
 
@@ -119,7 +117,7 @@ I chose the date because **a wrong one is a mistake that I would never notice**.
 The idea fits in a few lines. The important parts are that it checks **everything before changing anything**, and that the errors say what to do:
 
 ```python
-MY_DATE = re.compile(r"^(\d{4})_(\d{2})_(\d{2}) ")
+MY_DATE = re.compile(r"^(\d{4})_(\d{2})_(\d{2}) ")     # only full dates, to keep it short
 
 
 class RefusedChangeError(Exception):
@@ -133,7 +131,8 @@ def my_date(match: re.Match) -> str:
 def check(document: dict, change: dict, known: dict[str, set]) -> None:
     """Raises if the change breaks a rule that can't be broken."""
     mine = MY_DATE.match(document["original_file_name"])
-    if mine and change.get("created", my_date(mine)) != my_date(mine):
+    confirmed = change.get("date_confirmed", False)         # only when I said so
+    if mine and not confirmed and change.get("created", my_date(mine)) != my_date(mine):
         raise RefusedChangeError(f"document {document['id']}: the file name has my date")
 
     for field in ("document_type", "storage_path"):
@@ -213,11 +212,9 @@ comm -23 originals.txt paperless.txt      # in my folders, but not in Paperless
 ```
 
 > [!success] Nothing was missing
-> The last command returned nothing: all of them were there. With `uniq -d` on the same list, before removing the repeated ones, you get the identical files with different names. I had 19 groups.
+> The last command returned nothing: all of them were there. With `uniq -d` on the same list, before removing the repeated ones, you get the identical files with different names. I had 19 groups. If you change a file on the way, like the PDF of the next section, compare the new one.
 
 And a rule for the whole process: **copy, never move.** All the original files stayed in their folder. Later I restored the documents from the backup, and all the checksums were right.
-
-{/* TODO Villoro: that restore test was run on 2026-12-25 with scripts/offsite-verify.sh. It was your condition to delete the old folder, so now you can decide. */}
 
 ## What went wrong
 
