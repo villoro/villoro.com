@@ -1,63 +1,78 @@
-<svg viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg viewBox="0 0 1600 760" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The alert has to come from outside</title>
+  <desc id="d">If a job fails, the server can report it. If the server is off, only an external service that expects a ping can notice it.</desc>
   <style>
     .card { fill: #ffffff; }
-    .ttl { fill: #3a76ff; }
-    .txt { fill: #1f2333; }
+    .ttl, .txt { fill: #1f2333; }
     .mut { fill: #6a6e82; }
-    .gln { stroke: #6a6e82; }
-    .zbg { fill: #f3f5fb; }
-    .box { fill: #ffffff; stroke: #a6accb; }
-    .blu { fill: #e7eeff; stroke: #3a76ff; }
-    .off { fill: #eceff7; stroke: #a6accb; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
     @media (prefers-color-scheme: dark) {
       .card { fill: #171a2b; }
-      .ttl { fill: #e8eaf6; }
-      .txt { fill: #e8eaf6; }
+      .ttl, .txt { fill: #e8eaf6; }
       .mut { fill: #b4afb6; }
-      .gln { stroke: #9aa0b5; }
-      .zbg { fill: #23263a; }
-      .box { fill: #2f334d; stroke: #6a6e82; }
-      .blu { fill: #22356b; stroke: #3a76ff; }
-      .off { fill: #1d2033; stroke: #6a6e82; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
     }
   </style>
   <defs>
-    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
-    </marker>
-    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
-    </marker>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
   </defs>
-
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
-  <rect width="1600" height="640" rx="24" class="card"/>
-  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The alert has to come from outside</text>
-  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">Silence is also a signal</text>
-  <rect x="60" y="150" width="1480" height="200" rx="16" class="zbg"/>
-  <text x="84" y="186" text-anchor="start" font-size="21" font-weight="700" class="mut">A PROBLEM THE SERVER CAN SEE</text>
-  <rect x="100" y="210" width="340" height="100" rx="12" class="box" stroke-width="2.5"/>
-  <text x="270.0" y="255" text-anchor="middle" font-size="22" font-weight="700" class="txt">A job fails</text>
-  <text x="270.0" y="282" text-anchor="middle" font-size="18" font-weight="400" class="mut">exit code and log</text>
-  <rect x="630" y="210" width="340" height="100" rx="12" class="blu" stroke-width="2.5"/>
-  <text x="800.0" y="255" text-anchor="middle" font-size="22" font-weight="700" class="txt">Healthchecks.io</text>
-  <text x="800.0" y="282" text-anchor="middle" font-size="18" font-weight="400" class="mut">gets the failure</text>
-  <rect x="1160" y="210" width="340" height="100" rx="12" class="box" stroke-width="2.5"/>
-  <text x="1330.0" y="255" text-anchor="middle" font-size="22" font-weight="700" class="txt">E-mail</text>
-  <text x="1330.0" y="282" text-anchor="middle" font-size="18" font-weight="400" class="mut">with the last 100 lines</text>
-  <polyline points="440,260 627,260" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
-  <polyline points="970,260 1157,260" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
-  <rect x="60" y="390" width="1480" height="200" rx="16" class="zbg"/>
-  <text x="84" y="426" text-anchor="start" font-size="21" font-weight="700" class="mut">A PROBLEM IT CAN'T SEE</text>
-  <rect x="100" y="450" width="340" height="100" rx="12" class="off" stroke-width="2.5"/>
-  <text x="270.0" y="495" text-anchor="middle" font-size="22" font-weight="700" class="txt">The NAS is off</text>
-  <text x="270.0" y="522" text-anchor="middle" font-size="18" font-weight="400" class="mut">or offline, or the timer died</text>
-  <rect x="630" y="450" width="340" height="100" rx="12" class="blu" stroke-width="2.5"/>
-  <text x="800.0" y="495" text-anchor="middle" font-size="22" font-weight="700" class="txt">Healthchecks.io</text>
-  <text x="800.0" y="522" text-anchor="middle" font-size="18" font-weight="400" class="mut">expected a ping, got none</text>
-  <rect x="1160" y="450" width="340" height="100" rx="12" class="box" stroke-width="2.5"/>
-  <text x="1330.0" y="495" text-anchor="middle" font-size="22" font-weight="700" class="txt">E-mail</text>
-  <text x="1330.0" y="522" text-anchor="middle" font-size="18" font-weight="400" class="mut">after a grace time</text>
-  <text x="535" y="505" text-anchor="middle" font-size="21" font-weight="400" class="mut">silence</text>
-  <polyline points="970,500 1157,500" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <rect width="1600" height="760" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The alert has to come from outside</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">red: the problem. Blue: who sends the e-mail</text>
+  <rect x="60" y="145" width="1480" height="175" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="183" text-anchor="start" font-size="22" font-weight="700" class="txt">The server alerts about itself: a job fails</text>
+  <rect x="90" y="200" width="380" height="95" rx="12" class="r" stroke-width="2.5"/>
+  <text x="280.0" y="244" text-anchor="middle" font-size="22" font-weight="700" class="rt">Server</text>
+  <text x="280.0" y="270" text-anchor="middle" font-size="18" font-weight="400" class="rt">the backup fails</text>
+  <polyline points="472,247 1067,247" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <text x="770" y="232" text-anchor="middle" font-size="20" font-weight="400" class="mut">"the backup failed"</text>
+  <rect x="1070" y="200" width="440" height="95" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1290.0" y="244" text-anchor="middle" font-size="22" font-weight="700" class="gt">E-mail</text>
+  <text x="1290.0" y="270" text-anchor="middle" font-size="18" font-weight="400" class="gt">I know it</text>
+  <rect x="60" y="345" width="1480" height="175" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="383" text-anchor="start" font-size="22" font-weight="700" class="txt">The server alerts about itself: it's off</text>
+  <rect x="90" y="400" width="380" height="95" rx="12" class="r" stroke-width="2.5"/>
+  <text x="280.0" y="444" text-anchor="middle" font-size="22" font-weight="700" class="rt">Server</text>
+  <text x="280.0" y="470" text-anchor="middle" font-size="18" font-weight="400" class="rt">off, or without internet</text>
+  <polyline points="472,447 700,447" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <path d="M716 433 L744 461 M744 433 L716 461" class="rln" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <text x="900" y="455" text-anchor="middle" font-size="20" font-weight="400" class="mut">nothing</text>
+  <rect x="1070" y="400" width="440" height="95" rx="12" class="r" stroke-width="2.5"/>
+  <text x="1290.0" y="444" text-anchor="middle" font-size="22" font-weight="700" class="rt">No e-mail</text>
+  <text x="1290.0" y="470" text-anchor="middle" font-size="18" font-weight="400" class="rt">it looks like everything is fine</text>
+  <rect x="60" y="545" width="1480" height="175" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="583" text-anchor="start" font-size="22" font-weight="700" class="txt">Somebody outside expects a message</text>
+  <rect x="90" y="600" width="380" height="95" rx="12" class="r" stroke-width="2.5"/>
+  <text x="280.0" y="644" text-anchor="middle" font-size="22" font-weight="700" class="rt">Server</text>
+  <text x="280.0" y="670" text-anchor="middle" font-size="18" font-weight="400" class="rt">off, or without internet</text>
+  <polyline points="472,647 535,647" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <path d="M546 633 L574 661 M574 633 L546 661" class="rln" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <rect x="600" y="600" width="400" height="95" rx="12" class="b" stroke-width="2.5"/>
+  <text x="800.0" y="644" text-anchor="middle" font-size="22" font-weight="700" class="bt">Healthchecks.io</text>
+  <text x="800.0" y="670" text-anchor="middle" font-size="18" font-weight="400" class="bt">it's late: no message since 09:30</text>
+  <polyline points="1002,647 1067,647" fill="none" class="bln" stroke-width="2.5" marker-end="url(#bln)"/>
+  <rect x="1070" y="600" width="440" height="95" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1290.0" y="644" text-anchor="middle" font-size="22" font-weight="700" class="gt">E-mail</text>
+  <text x="1290.0" y="670" text-anchor="middle" font-size="18" font-weight="400" class="gt">I know it</text>
 </svg>
