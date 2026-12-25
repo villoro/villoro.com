@@ -39,7 +39,7 @@
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="560" rx="24" class="card"/>
   <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The restore test</text>
-  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">53 seconds, and the real databases are never touched</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">53 seconds, and the real databases are never changed</text>
   <rect x="60" y="270" width="270" height="120" rx="12" class="b" stroke-width="2.5"/>
   <text x="195.0" y="327" text-anchor="middle" font-size="22" font-weight="700" class="bt">Cloud storage</text>
   <text x="195.0" y="353" text-anchor="middle" font-size="18" font-weight="400" class="bt">the last snapshot</text>

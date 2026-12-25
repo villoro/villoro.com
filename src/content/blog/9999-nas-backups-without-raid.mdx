@@ -20,10 +20,6 @@ You buy a NAS with two bays and two disks of the same size. The usual advice is 
 
 It's good advice for a company. For my home I think it solves the wrong problem.
 
-I don't remember losing a file because a disk died. I remember deleting the wrong folder.
-
-{/* TODO Villoro: the last paragraph is my assumption. Is it true for you? If not, remove it. */}
-
 > [!abstract]
 > At home, with two disks, I prefer a daily copy to a mirror, because **it also lets me recover what I delete or overwrite by mistake.** Both disks are in the same box, so for the small part that I can't replace there is also an encrypted copy outside my home, and a script that restores it to check that it works.
 
@@ -182,6 +178,8 @@ restic forget --prune \
 > Before restic, a script makes a dump of each database. The dumps go in the backup, and the original files are excluded.
 
 ```bash
+umask 077                                     # only root can read the dumps
+cd /srv/ssd/appdata/backups/postgres          # inside the folder that restic copies
 docker exec postgres pg_dump -U postgres -Fc paperless > paperless-2026-12-25.dump
 docker exec postgres pg_dumpall -U postgres --globals-only > globals-2026-12-25.sql   # the users
 ```
@@ -210,7 +208,7 @@ I ran it today, and this is the result:
 
 The eighth database is newer than that backup, so it will be in the next one.
 
-It reads from the cloud and not from the local copy, because that is what I will have on the bad day. And it never touches the real databases: each dump goes to a temporary one, that is deleted at the end.
+It reads from the cloud and not from the local copy, because that is what I will have on the bad day. And it never changes the real databases: each dump goes to a temporary one, that is deleted at the end.
 
 <Accordion title="The idea of the script">
 
@@ -219,8 +217,11 @@ set -euo pipefail         # a restore that fails stops the script
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 restic restore latest --target "$work" --include /srv/ssd/appdata/backups
 
-day="$(date +%F)"           # each dump is called <database>-<date>.dump
-for dump in "$work"/srv/ssd/appdata/backups/postgres/*-"$day".dump; do
+# Each dump is called <database>-<date>.dump, and there are several days: take the newest
+dumps="$work/srv/ssd/appdata/backups/postgres"
+day="$(ls "$dumps" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort | tail -1)"
+
+for dump in "$dumps"/*-"$day".dump; do
     db="restore_test_$(basename "$dump" "-$day.dump")"
     docker exec postgres dropdb -U postgres --if-exists "$db"      # from a test that failed
     docker exec postgres createdb -U postgres "$db"
