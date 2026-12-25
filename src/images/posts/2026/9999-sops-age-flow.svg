@@ -1,0 +1,60 @@
+<svg viewBox="0 0 1600 590" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <style>
+    .card { fill: #ffffff; }
+    .ttl { fill: #3a76ff; }
+    .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .gln { stroke: #6a6e82; }
+    .zbg { fill: #f3f5fb; }
+    .box { fill: #ffffff; stroke: #a6accb; }
+    .blu { fill: #e7eeff; stroke: #3a76ff; }
+    .off { fill: #eceff7; stroke: #a6accb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl { fill: #e8eaf6; }
+      .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .gln { stroke: #9aa0b5; }
+      .zbg { fill: #23263a; }
+      .box { fill: #2f334d; stroke: #6a6e82; }
+      .blu { fill: #22356b; stroke: #3a76ff; }
+      .off { fill: #1d2033; stroke: #6a6e82; }
+    }
+  </style>
+  <defs>
+    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
+    </marker>
+    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
+    </marker>
+  </defs>
+
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="590" rx="24" class="card"/>
+  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Who can read a secret</text>
+  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">The repo only ever has the encrypted version</text>
+  <rect x="60" y="200" width="340" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="230.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">My computer</text>
+  <text x="230.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">has its own age key</text>
+  <text x="230.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">edits secrets</text>
+  <rect x="630" y="200" width="340" height="130" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="800.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">Git repo</text>
+  <text x="800.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">names are readable,</text>
+  <text x="800.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">values are encrypted</text>
+  <rect x="1200" y="200" width="340" height="130" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1370.0" y="247" text-anchor="middle" font-size="22" font-weight="700" class="txt">NAS</text>
+  <text x="1370.0" y="274" text-anchor="middle" font-size="18" font-weight="400" class="mut">has its own age key</text>
+  <text x="1370.0" y="301" text-anchor="middle" font-size="18" font-weight="400" class="mut">decrypts in memory</text>
+  <rect x="630" y="430" width="340" height="110" rx="12" class="box" stroke-width="2.5"/>
+  <text x="800.0" y="480" text-anchor="middle" font-size="22" font-weight="700" class="txt">KeePass</text>
+  <text x="800.0" y="507" text-anchor="middle" font-size="18" font-weight="400" class="mut">both private keys</text>
+  <polyline points="400,265 627,265" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <text x="513" y="250" text-anchor="middle" font-size="19" font-weight="400" class="mut">sops file</text>
+  <polyline points="970,265 1197,265" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <text x="1083" y="250" text-anchor="middle" font-size="19" font-weight="400" class="mut">git pull</text>
+  <polyline points="230,330 230,485 627,485" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#aR)"/>
+  <polyline points="1370,330 1370,485 973,485" fill="none" class="gln" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#aR)"/>
+  <text x="430" y="470" text-anchor="middle" font-size="19" font-weight="400" class="mut">copied by hand, once</text>
+  <text x="1170" y="470" text-anchor="middle" font-size="19" font-weight="400" class="mut">copied by hand, once</text>
+</svg>
