@@ -1,0 +1,136 @@
+---
+slug: home-server-alerts
+title: A Server Can't Tell You It Is Dead
+meta_title: Alerts for a home server with Healthchecks.io
+description: The alert that matters most is the one you get when nothing arrives. How I monitor a home server with Healthchecks.io, a small wrapper for systemd timers and one health script, and the false alarms I had to remove.
+date: 2026-12-25
+writing_date: 2026-12-25
+category: cloud_devops
+tags: [NAS, Monitoring, Linux, Automation]
+draft: true
+---
+
+{/* Author notes. Sources: vnas stacks/alerts (README, checks.json), scripts/hc.sh, scripts/health.sh, PRs #84, #92, #100, #112, and the journal of vnas-health. */}
+
+## Silence is not good news
+
+My home server runs a backup every morning. The easy way to monitor it is to send an e-mail when it fails. I did that for years in other projects, and it has a big hole: **if the server is off, there is no e-mail.** The same if the internet is down, or if somebody disabled the timer and forgot.
+
+In all those cases you get the same as when everything is fine: nothing.
+
+{/* TODO Villoro: "for years in other projects" is my assumption. Is it true? */}
+
+> [!abstract]
+> A server can report its problems, except the worst one. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.**
+
+This is called a dead man's switch, from the trains that stop if the driver releases the handle.
+
+![The alert has to come from outside](../../images/posts/2026/9999-alerts-dead-man-switch.svg)
+
+## Healthchecks.io
+
+<FancyLink linkText="Healthchecks.io" url="https://healthchecks.io/" company="default"/> does exactly this. You create a check with a schedule and a grace time, and it gives you a URL. Your job calls the URL when it finishes. If the call doesn't arrive in time, you get an e-mail.
+
+It's open source, and the free plan has 20 checks. You can host it yourself, but **not on the server that you want to monitor**.
+
+I have 9 checks:
+
+| Check | When | Fails if |
+| --- | :--- | :--- |
+| Health of the NAS | Every 15 min | Something is wrong, or 45 min of silence |
+| UPS | On each event | There is a power cut |
+| Offsite backup | 09:30 | It fails, or hasn't finished by 12:30 |
+| Daily copy | 10:00 | It fails, or hasn't finished by 16:00 |
+| Data pipeline | Every hour | A flow fails, or 30 min of delay |
+| 4 small jobs | Once or twice a day | They fail or don't finish |
+
+The checks are in a JSON file in the repo, and a script creates them with the API. I never create one by hand.
+
+## One wrapper for every job
+
+I didn't want to add `curl` calls to each script. So there is one wrapper, and the timers run their command through it:
+
+```ini
+[Service]
+Type=oneshot
+ExecStart=/opt/vnas/scripts/hc.sh run backup -- /opt/vnas/scripts/backup.sh
+```
+
+This is what it does, simplified:
+
+```bash
+run() {   # run <check> -- <command...>
+    local url out rc
+    url="$(url_for "$1")"; shift 2        # each check has its own URL
+    out="$(mktemp)"
+    curl -fsS -m 10 --retry 5 -o /dev/null "$url/start"
+    "$@" > "$out" 2>&1
+    rc=$?
+    cat "$out"                            # the log also goes to the journal
+    tail -n 100 "$out" | curl -fsS -m 10 --retry 5 -o /dev/null --data-binary @- "$url/$rc"
+    rm -f "$out"
+    return "$rc"
+}
+```
+
+* The first call says "I started". With it, Healthchecks also measures how long the job takes.
+* The last call sends the **exit code**: 0 is good, anything else is a failure.
+* It also sends the **last 100 lines of the log**. So the e-mail already says what happened, and many times I don't need to connect to the server.
+
+If the call to Healthchecks fails, the job continues. A problem with the alerts must not break the backup.
+
+## One script for the health of the server
+
+Not everything is a job. A disk can be almost full with all the backups working. So every 15 minutes a script looks at the whole server and sends **one** result, with the list of problems:
+
+* Free space, and that all the disks are mounted.
+* The SMART data of the disks: bad sectors, wear, temperature.
+* The temperature of the CPU.
+* The services of the host: Docker, Tailscale, Samba, SSH.
+* Every container is running and healthy.
+* The UPS answers.
+
+One check with a list is better than 20 checks. When something big fails, you get one e-mail and not ten.
+
+It also has a `--dry-run` that only prints the report.
+
+> [!tip]
+> The list of containers isn't written anywhere. The script asks Docker for all of them. When I add a new app, it's monitored from the first day.
+
+## The false alarms
+
+Creating alerts is easy. **The hard part is to keep reading them after a month.** Each e-mail that doesn't need an action makes you trust the next one less. These are the ones I had to fix in the first days:
+
+### A container that heals itself
+
+The healthcheck of the VPN container fails when the servers of the provider have problems. On December 23 it happened from 14:27 to 16:10. I got the e-mail, and there was nothing I could do.
+
+Now an unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
+
+### The check that caused a problem
+
+The health script read the SMART data of the hard drives every 15 minutes. That kept them awake all day, and I want them asleep. Now it only reads them in the hours when they are already working.
+
+So **a check isn't free**. Think about what it touches.
+
+### The planned shutdown
+
+If I turn the NAS off on purpose, I get an alert. I could automate a pause, but I accept that e-mail. It's also a small test that the alerts work.
+
+## Only when something changes
+
+Healthchecks sends an e-mail when a check goes down, and another one when it comes back. It doesn't send reminders or a daily "all is fine". A daily e-mail that is always the same is an e-mail you stop reading, and then you don't notice the day it doesn't come.
+
+## What it doesn't cover
+
+* **A job that ends well and does nothing.** A backup of an empty folder returns 0. For this I have a restore test, and the backup refuses to run if a disk isn't mounted.
+* **Healthchecks.io itself.** If it's down, I'm blind. For a home server I accept it.
+* **History and charts.** For that I use <FancyLink linkText="Beszel" url="https://beszel.dev/" company="default"/>, but only to look at it when I already know there is a problem.
+
+## Summary
+
+* Monitor from outside, and make silence an alert.
+* Use one wrapper that sends the exit code and the log.
+* One health script with a list of problems, not one alert for each thing.
+* Give time to the things that fix themselves.
+* If an alert doesn't need an action, change it or remove it.
