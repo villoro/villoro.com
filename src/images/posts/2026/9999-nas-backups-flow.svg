@@ -1,0 +1,59 @@
+<svg viewBox="0 0 1600 630" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <style>
+    .card { fill: #ffffff; }
+    .ttl { fill: #3a76ff; }
+    .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .gln { stroke: #6a6e82; }
+    .zbg { fill: #f3f5fb; }
+    .box { fill: #ffffff; stroke: #a6accb; }
+    .blu { fill: #e7eeff; stroke: #3a76ff; }
+    .off { fill: #eceff7; stroke: #a6accb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl { fill: #e8eaf6; }
+      .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .gln { stroke: #9aa0b5; }
+      .zbg { fill: #23263a; }
+      .box { fill: #2f334d; stroke: #6a6e82; }
+      .blu { fill: #22356b; stroke: #3a76ff; }
+      .off { fill: #1d2033; stroke: #6a6e82; }
+    }
+  </style>
+  <defs>
+    <marker id="aR" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/>
+    </marker>
+    <marker id="aB" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/>
+    </marker>
+  </defs>
+
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="630" rx="24" class="card"/>
+  <text x="800" y="70" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Where each copy goes</text>
+  <text x="800" y="112" text-anchor="middle" font-size="23" font-weight="400" class="mut">Blue: the data I can't get again</text>
+  <rect x="60" y="180" width="460" height="150" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="290.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">SSD</text>
+  <text x="290.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">databases, app data, documents</text>
+  <text x="290.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">one disk, no copy of its own</text>
+  <rect x="60" y="420" width="460" height="150" rx="12" class="box" stroke-width="2.5"/>
+  <text x="290.0" y="477" text-anchor="middle" font-size="22" font-weight="700" class="txt">Data disk (16 TB)</text>
+  <text x="290.0" y="504" text-anchor="middle" font-size="18" font-weight="400" class="mut">media: big, rarely changes</text>
+  <text x="290.0" y="531" text-anchor="middle" font-size="18" font-weight="400" class="mut">can be replaced</text>
+  <rect x="1080" y="180" width="460" height="150" rx="12" class="blu" stroke-width="2.5"/>
+  <text x="1310.0" y="237" text-anchor="middle" font-size="22" font-weight="700" class="txt">Cloud storage</text>
+  <text x="1310.0" y="264" text-anchor="middle" font-size="18" font-weight="400" class="mut">encrypted by restic</text>
+  <text x="1310.0" y="291" text-anchor="middle" font-size="18" font-weight="400" class="mut">7 daily, 4 weekly, 6 monthly</text>
+  <rect x="1080" y="420" width="460" height="150" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1310.0" y="477" text-anchor="middle" font-size="22" font-weight="700" class="txt">Backup disk (16 TB)</text>
+  <text x="1310.0" y="504" text-anchor="middle" font-size="18" font-weight="400" class="mut">plain ext4, readable on its own</text>
+  <text x="1310.0" y="531" text-anchor="middle" font-size="18" font-weight="400" class="mut">deleted files kept for 30 days</text>
+  <polyline points="520,235 1077,235" fill="none" stroke="#3a76ff" stroke-width="2.5" marker-end="url(#aB)"/>
+  <text x="800" y="220" text-anchor="middle" font-size="20" font-weight="400" class="txt">09:30, database dumps and app data</text>
+  <polyline points="520,520 1077,520" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <text x="800" y="505" text-anchor="middle" font-size="20" font-weight="400" class="txt">10:00, rsync of the media</text>
+  <polyline points="520,290 1077,450" fill="none" class="gln" stroke-width="2.5" marker-end="url(#aR)"/>
+  <text x="700" y="395" text-anchor="end" font-size="20" font-weight="400" class="txt">10:00, app data too</text>
+</svg>

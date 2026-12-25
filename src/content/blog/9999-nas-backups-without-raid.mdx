@@ -1,0 +1,156 @@
+---
+slug: nas-backups-without-raid
+title: Two Disks and No RAID
+meta_title: Why I use a daily copy instead of RAID in a two-disk NAS
+description: With two disks in a home NAS, a daily copy protects against more real problems than a mirror. Comparison of RAID 1, SnapRAID and a copy, plus encrypted offsite backups with restic and a restore test.
+date: 2026-12-25
+writing_date: 2026-12-25
+category: hardware
+tags: [NAS, Hardware, Backups, Linux]
+draft: true
+---
+
+{/* Author notes. Sources: vnas docs/storage.md, scripts/backup.sh, scripts/offsite.sh, scripts/offsite-verify.sh, and the journal of the NAS (times of 2026-12-22 to 2026-12-25). */}
+
+## The default answer
+
+You buy a NAS with two bays and two disks of the same size. The usual advice is to put them in a mirror (RAID 1). If one dies, the other one has everything and you don't even notice.
+
+It's good advice for a company. For my home I think it solves the wrong problem.
+
+> [!abstract]
+> At home, with two disks, I prefer a daily copy to a mirror, because **it also lets me recover what I delete or overwrite by mistake.**
+
+## What can go wrong
+
+These are the ways I can lose a file, and what each option does:
+
+| Problem | Mirror | Daily copy |
+| --- | :--- | :--- |
+| A disk dies | Nothing is lost | You lose up to one day |
+| I delete a folder by mistake | Deleted in both disks | It's in the other disk |
+| A script overwrites files | Overwritten in both | The old version is in the other disk |
+| The file system gets corrupted | In both | Only in one, but a damaged file can be copied |
+| Fire, water or a thief | You lose both | You lose both |
+
+The mirror is better in one row, the first one. **With a mirror there is no downtime**, and a company needs that. If my movies aren't available for one hour, nothing happens.
+
+The last row is the important one: neither of them is a real backup. I come back to this below.
+
+## The three options I compared
+
+| | Mirror | SnapRAID | Daily copy |
+| --- | :--- | :--- | :--- |
+| Usable space (2 × 16 TB) | 16 TB | 16 TB | 16 TB |
+| Survives a dead disk | Yes, at once | Yes, up to the last sync | Yes, up to the last copy |
+| Disks spinning when I watch a movie | 2 | 1 | 1 |
+| Is the second disk readable on its own? | Yes | No, it's parity | Yes, normal ext4 |
+| Finds corrupted files | Only with btrfs or ZFS | Yes | **No** |
+| Recovers deleted files | No | Partly | Yes, for 30 days, if they were there in the last copy |
+
+With two disks, the usable space is the same in all of them, so space is not an argument.
+
+I first chose SnapRAID, and changed my mind five days later. SnapRAID makes sense with 4 or 5 disks, when one parity disk protects all the others. With 2 disks it needs the same space as a copy, but the second disk can't be read on its own.
+
+> [!warning] What I give up
+> A copy doesn't detect a file that gets corrupted silently, and it would copy the bad version. For media I accept it. For the things I care about, there is another backup.
+
+## How the copy works
+
+It's an `rsync` that runs every day at 10:00. The interesting part is what it does with the files that changed or disappeared:
+
+```bash
+rsync -a --delete \
+  --backup --backup-dir="/srv/backup/deleted/$(date +%F)" \
+  /srv/media/ /srv/backup/media/
+```
+
+* `--delete` makes the copy the same as the original.
+* `--backup-dir` **moves the deleted and changed files to a folder with the date**, instead of losing them. After 30 days they are removed.
+
+So the second disk has the state of this morning, and also a bin of 30 days.
+
+On a normal day it takes less than a minute (34 and 50 seconds, two of the last days). With a lot of new files it takes longer: today it was 19 minutes, and the first days it was hours.
+
+If the main disk dies, I can use the copy directly: it's a normal disk with normal files, in a `media/` folder. I only have to mount that folder where the main disk was.
+
+### A detail that can hurt you
+
+The most dangerous moment for a copy is when **the source is empty because the disk didn't mount**. A script with `--delete` would then delete the whole copy.
+
+Two things prevent it:
+
+* The script refuses to run if any of the disks isn't mounted.
+* The systemd service has `RequiresMountsFor=` with the paths of the disks.
+
+There is a similar problem with the apps: if a disk is missing, they write in the empty folder and fill the system disk. For that, the folders where the disks are mounted are immutable (`chattr +i`).
+
+## The disk I was forgetting
+
+While I was comparing options for the two big disks, I didn't see the real problem. **What I can't replace is not on the hard drives.** It's on the SSD:
+
+* The databases.
+* The settings of every app.
+* My documents.
+
+And it's only one disk. The hard drives have 2.7 TB of media that I could get again with some patience. The part of the SSD that matters is 6.4 GB, and losing it would be much worse.
+
+{/* TODO Villoro: "I could get again" is from storage.md ("can be re-acquired"). Is that how you want to say it here? */}
+
+![Where each copy goes](../../images/posts/2026/9999-nas-backups-flow.svg)
+
+So the small part gets the best backup: a copy to the other disk, and another one **outside my home**.
+
+## Offsite, with restic
+
+Every day at 09:30, <FancyLink linkText="restic" url="https://restic.net/" company="default"/> sends the app data to S3-compatible storage in the cloud. I like it for three reasons:
+
+* **It encrypts before sending.** The provider can't read anything.
+* **It only sends what changed.** Each day looks like a full backup, but only the new parts take space.
+* **It keeps history.** I keep 7 daily, 4 weekly and 6 monthly versions.
+
+Real numbers of today:
+
+| | |
+| --- | ---: |
+| Files | 14,946 |
+| Size | 6.4 GiB |
+| Sent today, compressed | 381 MiB |
+| Time, with the database dumps | 27 seconds |
+| Space used by the 8 versions | 5.1 GiB |
+
+The last row is the nice one: **8 full versions take less space than one copy of the original.**
+
+### Don't copy a database, dump it
+
+Copying the files of a running database can give you a copy that doesn't open. So before restic, a script makes a dump of each one, and the original files are excluded:
+
+```bash
+docker exec postgres pg_dump -U postgres -Fc paperless > paperless-2026-12-25.dump
+docker exec postgres pg_dumpall -U postgres --globals-only > globals-2026-12-25.sql   # the users
+```
+
+All my apps share one Postgres, so this is one loop.
+
+{/* TODO Villoro: link to the architecture post here once it is published (the "One Postgres for everybody" section). */}
+
+## A backup that you haven't restored
+
+You don't know if a backup works until you restore it. This is the part everybody skips, me included, because it's boring. So I made it a script. It:
+
+1. Downloads the database dumps and the documents of the last version from the cloud.
+2. Loads the dump of each database into a temporary one, checks that it has tables, and deletes it.
+3. Compares every document with its checksum.
+
+I run it by hand from time to time. It passed, and **now I trust the backup more than the disk**. It should run by itself every month, and it doesn't yet.
+
+> [!danger] The password of the backup
+> restic can't open anything without its password. If the only copy is inside the server you lost, you have no backup. Keep it in your password manager too.
+
+## Summary
+
+* With two disks, a mirror gives you no downtime, and a copy gives you a way back from mistakes. At home I prefer the second.
+* Keep what you delete for some days.
+* Look for the data you can't replace. In my case it was 6.4 GB on the disk I was ignoring.
+* One copy has to be outside your home, encrypted.
+* Restore it once, at least.
