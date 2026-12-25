@@ -41,7 +41,7 @@ So I installed <FancyLink linkText="OpenMediaVault" url="https://www.openmediava
 | Option | Why not (or why yes) |
 | :--- | :--- |
 | TOS | The problems above |
-| <FancyLink linkText="TrueNAS" url="https://www.truenas.com/"/> | Built around ZFS. With two disks that means a mirror, with both disks always spinning |
+| <FancyLink linkText="TrueNAS" url="https://www.truenas.com/"/> | Built around ZFS. With two disks I would have used a mirror, and both disks would be awake at the same time |
 | <FancyLink linkText="Unraid" url="https://unraid.net/"/> | Very polished, but paid and not open source |
 | <FancyLink linkText="Debian" url="https://www.debian.org/"/> alone | The most flexible, but I would have to build shares and disk management by hand |
 | **OpenMediaVault** | Debian, light and open source, with a web UI for the basic things |
@@ -101,7 +101,7 @@ I thought about <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>.
 
 ![From a pull request to a running container](../../images/posts/2026/9999-nas-as-code-deploy.svg)
 
-There is only one way to deploy, and it is a script of 33 lines. I run it from my computer after merging:
+There is only one way to deploy, and it is a script of 33 lines. I run it from my computer after merging (`vnas` is an alias in my SSH config):
 
 ```bash
 ssh vnas /opt/vnas/scripts/deploy.sh paperless
@@ -198,7 +198,7 @@ image: postgres:17.12     # yes
 # image: postgres:latest    # no: which one is it today?
 ```
 
-Once a month, <FancyLink linkText="Dependabot" url="https://docs.github.com/en/code-security/dependabot" company="github" dark="true"/> opens PRs with the new ones. The major versions of Postgres are the exception: I do them by hand, because they need a dump and a restore.
+Once a month, <FancyLink linkText="Dependabot" url="https://docs.github.com/en/code-security/dependabot" company="github" dark="true"/> opens PRs with the new ones. A few are by hand, because they need more than a new number. For example, a major version of Postgres needs a dump and a restore.
 
 I prefer this to a tool that updates the containers by itself. When something stops working, the first question is "what changed?", and the answer is in `git log`.
 
@@ -209,7 +209,7 @@ There are more lines of documentation than of bash: 2,861 of Markdown and 2,055 
 This is an example of one of those decisions, shortened:
 
 > [!quote] docs/postgres.md
-> **Decision:** one small Postgres holds the databases of every app. **Why:** one thing to back up, less memory, and SQLite grew to 9.4 GB. **Accepted:** if it's down, the apps that use it are down, and they all share the same major version.
+> **Decision:** one small Postgres holds the databases of the apps that need one. **Why:** one thing to back up, less memory, and SQLite grew to 9.4 GB. **Accepted:** if it's down, the apps that use it are down, and they all share the same major version.
 
 It's useful for me in six months, and it's even more useful for AI agents. Most of this repo was written with them. An agent that starts a new session knows nothing about my NAS. **If the reason isn't written, it will propose again the thing I already tried.**
 
