@@ -1,0 +1,124 @@
+<svg viewBox="0 0 1600 1240" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">19 containers and one host</title>
+  <desc id="d">Map of the containers in four groups: data, documents, tools and media. Eight apps use the shared Postgres. Tailscale, timers, Samba and the UPS run on the host.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="1240" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">19 containers and one host</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">blue: apps that keep their data in the shared Postgres</text>
+  <rect x="60" y="145" width="1480" height="64" rx="12" class="box" stroke-width="2.5"/>
+  <text x="800.0" y="185" text-anchor="middle" font-size="22" font-weight="700" class="txt">My devices: over Tailscale, or from the home network</text>
+  <polyline points="800,211 800,250" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="60" y="260" width="720" height="330" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="298" text-anchor="start" font-size="22" font-weight="700" class="txt">Data</text>
+  <rect x="90" y="320" width="310" height="100" rx="12" class="b" stroke-width="2.5"/>
+  <text x="245.0" y="367" text-anchor="middle" font-size="22" font-weight="700" class="bt">prefect-server</text>
+  <text x="245.0" y="393" text-anchor="middle" font-size="18" font-weight="400" class="bt">schedules and runs</text>
+  <rect x="440" y="320" width="310" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="595.0" y="367" text-anchor="middle" font-size="22" font-weight="700" class="txt">prefect-worker</text>
+  <text x="595.0" y="393" text-anchor="middle" font-size="18" font-weight="400" class="mut">runs my pipeline every hour</text>
+  <rect x="90" y="465" width="310" height="100" rx="12" class="b" stroke-width="2.5"/>
+  <text x="245.0" y="512" text-anchor="middle" font-size="22" font-weight="700" class="bt">lightdash</text>
+  <text x="245.0" y="538" text-anchor="middle" font-size="18" font-weight="400" class="bt">dashboards</text>
+  <rect x="440" y="465" width="310" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="595.0" y="512" text-anchor="middle" font-size="22" font-weight="700" class="txt">lightdash-s3</text>
+  <text x="595.0" y="538" text-anchor="middle" font-size="18" font-weight="400" class="mut">query results</text>
+  <polyline points="438,370 403,370" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="402,515 437,515" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="520,422 380,462" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="810" y="260" width="340" height="330" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="834" y="298" text-anchor="start" font-size="22" font-weight="700" class="txt">Documents</text>
+  <rect x="840" y="320" width="280" height="100" rx="12" class="b" stroke-width="2.5"/>
+  <text x="980.0" y="367" text-anchor="middle" font-size="22" font-weight="700" class="bt">paperless</text>
+  <text x="980.0" y="393" text-anchor="middle" font-size="18" font-weight="400" class="bt">OCR and search</text>
+  <rect x="840" y="465" width="280" height="100" rx="12" class="box" stroke-width="2.5"/>
+  <text x="980.0" y="512" text-anchor="middle" font-size="22" font-weight="700" class="txt">paperless-broker</text>
+  <text x="980.0" y="538" text-anchor="middle" font-size="18" font-weight="400" class="mut">task queue</text>
+  <polyline points="980,422 980,462" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="1180" y="260" width="360" height="330" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="1204" y="298" text-anchor="start" font-size="22" font-weight="700" class="txt">Tools</text>
+  <rect x="1210" y="316" width="300" height="54" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="350" text-anchor="middle" font-size="20" font-weight="700" class="txt">homepage</text>
+  <rect x="1210" y="381" width="300" height="54" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="415" text-anchor="middle" font-size="20" font-weight="700" class="txt">filebrowser</text>
+  <rect x="1210" y="446" width="300" height="54" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="480" text-anchor="middle" font-size="20" font-weight="700" class="txt">beszel</text>
+  <rect x="1210" y="511" width="300" height="54" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1360.0" y="545" text-anchor="middle" font-size="20" font-weight="700" class="txt">beszel-agent</text>
+  <rect x="60" y="620" width="1480" height="215" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="658" text-anchor="start" font-size="22" font-weight="700" class="txt">Media</text>
+  <rect x="90" y="680" width="250" height="125" rx="12" class="box" stroke-width="2.5"/>
+  <text x="215.0" y="739" text-anchor="middle" font-size="22" font-weight="700" class="txt">plex</text>
+  <text x="215.0" y="765" text-anchor="middle" font-size="18" font-weight="400" class="mut">player</text>
+  <rect x="370" y="680" width="144" height="125" rx="12" class="b" stroke-width="2.5"/>
+  <text x="442.0" y="750" text-anchor="middle" font-size="20" font-weight="700" class="bt">sonarr</text>
+  <rect x="526" y="680" width="144" height="125" rx="12" class="b" stroke-width="2.5"/>
+  <text x="598.0" y="750" text-anchor="middle" font-size="20" font-weight="700" class="bt">radarr</text>
+  <rect x="682" y="680" width="144" height="125" rx="12" class="b" stroke-width="2.5"/>
+  <text x="754.0" y="750" text-anchor="middle" font-size="20" font-weight="700" class="bt">prowlarr</text>
+  <rect x="838" y="680" width="144" height="125" rx="12" class="b" stroke-width="2.5"/>
+  <text x="910.0" y="750" text-anchor="middle" font-size="20" font-weight="700" class="bt">bazarr</text>
+  <rect x="994" y="680" width="144" height="125" rx="12" class="b" stroke-width="2.5"/>
+  <text x="1066.0" y="750" text-anchor="middle" font-size="20" font-weight="700" class="bt">seerr</text>
+  <rect x="1170" y="680" width="165" height="125" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1252.5" y="750" text-anchor="middle" font-size="20" font-weight="700" class="txt">qbittorrent</text>
+  <rect x="1355" y="680" width="155" height="125" rx="12" class="box" stroke-width="2.5"/>
+  <text x="1432.5" y="738" text-anchor="middle" font-size="20" font-weight="700" class="txt">gluetun</text>
+  <text x="1432.5" y="764" text-anchor="middle" font-size="18" font-weight="400" class="mut">VPN</text>
+  <polyline points="1337,742 1353,742" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <polyline points="800,837 800,878" fill="none" class="bln" stroke-width="2.5" marker-end="url(#bln)"/>
+  <rect x="60" y="885" width="1480" height="90" rx="12" class="b" stroke-width="2.5"/>
+  <text x="800.0" y="926" text-anchor="middle" font-size="24" font-weight="700" class="bt">postgres</text>
+  <text x="800.0" y="954" text-anchor="middle" font-size="20" font-weight="400" class="bt">8 databases, each with its own user</text>
+  <rect x="60" y="1010" width="1480" height="185" rx="18" class="cont" stroke-width="2.5"/>
+  <text x="84" y="1048" text-anchor="start" font-size="22" font-weight="700" class="txt">On the host, not in Docker</text>
+  <rect x="90" y="1070" width="268" height="95" rx="12" class="a" stroke-width="2.5"/>
+  <text x="224.0" y="1114" text-anchor="middle" font-size="21" font-weight="700" class="at">Tailscale</text>
+  <text x="224.0" y="1140" text-anchor="middle" font-size="18" font-weight="400" class="at">the way in from outside</text>
+  <rect x="378" y="1070" width="268" height="95" rx="12" class="a" stroke-width="2.5"/>
+  <text x="512.0" y="1114" text-anchor="middle" font-size="21" font-weight="700" class="at">systemd timers</text>
+  <text x="512.0" y="1140" text-anchor="middle" font-size="18" font-weight="400" class="at">backups and checks</text>
+  <rect x="666" y="1070" width="268" height="95" rx="12" class="a" stroke-width="2.5"/>
+  <text x="800.0" y="1114" text-anchor="middle" font-size="21" font-weight="700" class="at">Samba</text>
+  <text x="800.0" y="1140" text-anchor="middle" font-size="18" font-weight="400" class="at">shared folders</text>
+  <rect x="954" y="1070" width="268" height="95" rx="12" class="a" stroke-width="2.5"/>
+  <text x="1088.0" y="1114" text-anchor="middle" font-size="21" font-weight="700" class="at">NUT</text>
+  <text x="1088.0" y="1140" text-anchor="middle" font-size="18" font-weight="400" class="at">UPS, clean shutdown</text>
+  <rect x="1242" y="1070" width="268" height="95" rx="12" class="a" stroke-width="2.5"/>
+  <text x="1376.0" y="1114" text-anchor="middle" font-size="21" font-weight="700" class="at">Docker</text>
+  <text x="1376.0" y="1140" text-anchor="middle" font-size="18" font-weight="400" class="at">data on the SSD</text>
+</svg>

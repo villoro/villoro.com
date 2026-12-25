@@ -1,0 +1,94 @@
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Which container is in which network</title>
+  <desc id="d">Matrix of containers and Docker networks. Postgres is shared by eight apps; the other networks join two or three containers; four tools are alone in their own network.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="900" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Which container is in which network</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">a dot means that the container is in that network</text>
+  <rect x="60" y="700" width="1480" height="62" rx="10" class="box" stroke="none" style="stroke:none"/>
+  <rect x="60" y="576" width="1480" height="62" rx="10" class="box" stroke="none" style="stroke:none"/>
+  <rect x="60" y="452" width="1480" height="62" rx="10" class="box" stroke="none" style="stroke:none"/>
+  <rect x="60" y="328" width="1480" height="62" rx="10" class="box" stroke="none" style="stroke:none"/>
+  <rect x="60" y="204" width="1480" height="62" rx="10" class="box" stroke="none" style="stroke:none"/>
+  <text x="560" y="175" text-anchor="middle" font-size="20" font-weight="700" class="bt">postgres</text>
+  <polyline points="560,195 560,821" fill="none" class="bln" stroke-width="2.5"/>
+  <text x="715" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">prefect</text>
+  <polyline points="715,195 715,821" fill="none" class="grid" stroke-width="2.5"/>
+  <text x="870" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">lightdash-publish</text>
+  <polyline points="870,195 870,821" fill="none" class="grid" stroke-width="2.5"/>
+  <text x="1025" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">lightdash</text>
+  <polyline points="1025,195 1025,821" fill="none" class="grid" stroke-width="2.5"/>
+  <text x="1180" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">paperless</text>
+  <polyline points="1180,195 1180,821" fill="none" class="grid" stroke-width="2.5"/>
+  <text x="1335" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">media (2)</text>
+  <polyline points="1335,195 1335,821" fill="none" class="grid" stroke-width="2.5"/>
+  <text x="1490" y="175" text-anchor="middle" font-size="20" font-weight="700" class="txt">its own</text>
+  <polyline points="1490,195 1490,821" fill="none" class="grid" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <text x="90" y="242" text-anchor="start" font-size="21" font-weight="600" class="txt">postgres</text>
+  <circle cx="560" cy="235" r="12" class="bs"/>
+  <text x="90" y="304" text-anchor="start" font-size="21" font-weight="600" class="txt">prefect-server</text>
+  <polyline points="560,297 715,297" fill="none" class="gln" stroke-width="3"/>
+  <circle cx="560" cy="297" r="12" class="bs"/>
+  <circle cx="715" cy="297" r="12" class="mut"/>
+  <text x="90" y="366" text-anchor="start" font-size="21" font-weight="600" class="txt">prefect-worker</text>
+  <polyline points="715,359 870,359" fill="none" class="gln" stroke-width="3"/>
+  <circle cx="715" cy="359" r="12" class="mut"/>
+  <circle cx="870" cy="359" r="12" class="mut"/>
+  <text x="90" y="428" text-anchor="start" font-size="21" font-weight="600" class="txt">lightdash</text>
+  <polyline points="560,421 1025,421" fill="none" class="gln" stroke-width="3"/>
+  <circle cx="560" cy="421" r="12" class="bs"/>
+  <circle cx="870" cy="421" r="12" class="mut"/>
+  <circle cx="1025" cy="421" r="12" class="mut"/>
+  <text x="90" y="490" text-anchor="start" font-size="21" font-weight="600" class="txt">lightdash-s3</text>
+  <circle cx="1025" cy="483" r="12" class="mut"/>
+  <text x="90" y="552" text-anchor="start" font-size="21" font-weight="600" class="txt">paperless</text>
+  <polyline points="560,545 1180,545" fill="none" class="gln" stroke-width="3"/>
+  <circle cx="560" cy="545" r="12" class="bs"/>
+  <circle cx="1180" cy="545" r="12" class="mut"/>
+  <text x="90" y="614" text-anchor="start" font-size="21" font-weight="600" class="txt">paperless-broker</text>
+  <circle cx="1180" cy="607" r="12" class="mut"/>
+  <text x="90" y="676" text-anchor="start" font-size="21" font-weight="600" class="txt">the 5 library apps</text>
+  <polyline points="560,669 1335,669" fill="none" class="gln" stroke-width="3"/>
+  <circle cx="560" cy="669" r="12" class="bs"/>
+  <circle cx="1335" cy="669" r="12" class="mut"/>
+  <text x="90" y="738" text-anchor="start" font-size="21" font-weight="600" class="txt">gluetun, qbittorrent</text>
+  <circle cx="1335" cy="731" r="12" class="mut"/>
+  <text x="90" y="800" text-anchor="start" font-size="21" font-weight="600" class="txt">plex, homepage, filebrowser, beszel</text>
+  <circle cx="1490" cy="793" r="12" class="row"/>
+  <text x="800" y="868" text-anchor="middle" font-size="20" font-weight="400" class="mut">the media apps have two networks, drawn here as one. beszel-agent isn't here: it uses the network of the host</text>
+</svg>
