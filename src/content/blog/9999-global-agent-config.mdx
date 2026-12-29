@@ -145,14 +145,14 @@ The exception is subagents, because each tool has its own format. When I can cho
 
 ![Which rule wins](../../images/posts/2026/9999-agents-which-rule-wins.svg)
 
-The agent reads my rules and the ones of the project together. When a project says something different, **the project wins**. My file says it, and both tools read the most general file first.
+The agent reads my rules and the ones of the project together. When a project says something different, **the project wins**. Both tools read the most general file first, and my Python skill also says it: "A repo's own code standards win over this".
 
 For example, one of my rules is that every PR is merged with squash. In a project where somebody else merges, the rule of the project says "don't merge", and that is what the agent does.
 
 > [!important] It isn't a real priority
 > There is no code that decides which rule wins. They are all text in the same context, and the agent decides. It works better if the two rules don't contradict each other, so I keep mine about the things that projects don't talk about.
 
-{/* TODO Villoro: "My file says it": today it's written in the python skill ("a repo's own standards win") and in the README, not in AGENTS.md. Worth adding one line to AGENTS.md? */}
+{/* TODO Villoro: only the Python skill and the README say that the project wins. AGENTS.md doesn't. Worth adding one line there? Then this paragraph can say it too. */}
 
 ## Why not a submodule
 
@@ -248,16 +248,16 @@ Now every agent that writes Python for me has that rule, in every repo. I review
 
 ### Rules that I use the most
 
-| Rule | What happened before |
+| Rule | What it says |
 | :--- | :--- |
-| **A question is not an order** | I asked "why?" and got a commit |
-| **Verify, don't guess** | "It's fixed", without running it |
-| **Status answers are short** | A page of text, with what I had to do at the end |
-| **Answer in the language I write in** | I write in Catalan and the answer is in Spanish |
+| **A question is not an order** | When I ask "why?" or "wdyt?", answer and wait. Don't edit, run or commit |
+| **Verify, don't guess** | Don't call something fixed until you saw it work in a real run |
+| **Status answers are short** | First what needs my action, then what is pending |
+| **Answer in the language I write in** | Never answer Catalan in Spanish |
 
-They look obvious, but each one is there because an agent did the opposite.
+They look obvious, but an agent doesn't know them until somebody writes them.
 
-{/* TODO Villoro: the rules are real. The second column is my guess of the story behind each one: please correct it. */}
+{/* TODO Villoro: this table had a column with the story behind each rule, but the stories were invented, so I replaced it with what AGENTS.md says. One or two real stories would make this section much better. */}
 
 > [!tip] Write the reason next to the rule
 > "No long PR descriptions" is a rule. "No long PR descriptions, nobody reads them" is also the way to decide the cases that you didn't write.
