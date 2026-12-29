@@ -4,6 +4,7 @@ docs:
           - README.md
           - AGENTS.md
           - IMPROVEMENTS.md
+          - POST_IDEAS.md
           - LICENSE
 
 CI-CD:
