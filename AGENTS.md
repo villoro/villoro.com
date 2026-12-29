@@ -308,7 +308,7 @@ ArticleLayout uses CSS counters: H2 → "1.", H3 → "1.1", H4 → "1.1.1", H5 �
 - **Incremental commits, like a developer.** Don't squash a whole task into one commit. Commit each logical step as you complete it (e.g. "move the files" → commit, "add the resolver" → commit, "fix the consumers" → commit, "update docs + version bump" → commit). Each commit message explains the why, not just the what.
 - **Bump the version** (`package.json` + `package-lock.json`, e.g. `npm version X.Y.Z --no-git-tag-version`) in every site-affecting PR — CI's `check_version` fails otherwise. Fold it into the final docs/cleanup commit.
 - **Keep `IMPROVEMENTS.md` current.** When implementing an item from it, remove that item (and fix cross-references) in the same PR.
-- **Keep `POST_IDEAS.md` current.** It's the only list of ideas for posts: don't create another file. Add new ideas there, link the draft when there is one, and remove the post when it's published or dropped.
+- **Keep `POST_IDEAS.md` current.** It's the only list of ideas for posts that aren't written yet: don't create another file. Add new ideas there, and remove one as soon as its post is written, even as a draft.
 - **Run `npm run format` before committing** code in `src/` (CI checks it). Posts in `src/content/` are not formatted.
 - **Verify before opening a PR.** Build + typecheck + lint, and check the actual behavior in a browser against the built site (`npm run preview`), not just that the build passes.
 - **PRs:** push the branch and open the PR yourself with `gh pr create` (installed and logged in); don't hand Villoro a compare URL to click. The repo owner reviews/merges. `gh pr checks` / `gh run view --log-failed` show why CI failed.
@@ -341,8 +341,7 @@ The checklist from past releases (`0075` in #448 is a good example):
 3. Remove the author-notes `{/* */}` comment and any `TODO` left from drafting.
 4. **Title casing:** the posts are split (32 in Title Case, 35 in sentence case, December 2026), so don't pick one yourself. Show both forms and let Villoro choose.
 5. **"Most read" card** (`highlight: true`, only one post has it): ask whether to move it. In #448 it moved to the post published just before the new one.
-6. Remove the post from `POST_IDEAS.md`.
-7. Bump the version (`npm version patch --no-git-tag-version`) and check the page in the PR's deploy preview.
+6. Bump the version (`npm version patch --no-git-tag-version`) and check the page in the PR's deploy preview.
 
 ### Hero image
 
