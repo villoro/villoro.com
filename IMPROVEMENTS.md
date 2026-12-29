@@ -1,6 +1,6 @@
 # Improvement Proposals
 
-What is left to improve on `villoro.com`, and how to carry on. It started as an audit on 2026-11-11 and the audit is done: **nothing here needs work today.** What remains is a watch list (act when its trigger happens) and two upgrades waiting on upstream. New proposals go under "Open items".
+What is left to improve on `villoro.com`, and how to carry on. It started as an audit on 2026-11-11 and the audit is done: **nothing here needs work today.** What remains is a watch list (act when its trigger happens) and one upgrade waiting on upstream. New proposals go under "Open items".
 
 **Goals, in the order they drive priority:** reach/SEO, speed, low maintenance, writing workflow.
 
@@ -39,16 +39,15 @@ None.
 
 ## Waiting on upstream
 
-Checked on 2026-11-12. Re-check when Dependabot or `npm outdated` shows a new release.
+Checked on 2026-12-29. Re-check when Dependabot or `npm outdated` shows a new release.
 
-- **`@vite-pwa/astro` 1 → 2.** v2 (released 2026-10-31) is a rewrite on `@unplugin-pwa` 0.0.x: it replaces Google Workbox, renames the export (`AstroPWAIntegration`) and changes the docs. A service-worker regression stays cached on visitors' devices, so **wait until `@unplugin-pwa` reaches 1.0**. v1.2 works with Astro 7; npm only reports a peer-range warning (`astro ^1–^5`).
 - **`typescript` 6 → 7.** Blocked: `typescript-eslint` accepts `<6.1` and `@astrojs/check` accepts `^5 || ^6`. **Upgrade when both support 7.**
 
 ## Watch list
 
 Fine today. Each has the trigger that would make it worth a PR.
 
-- **`npm audit`: 17 findings (15 moderate, 2 low)**, all in build and dev tooling (`deepmerge`, `glob`, `minimatch`, `postcss-selector-parser`, and the same `minimatch` advisory through ESLint 10), none in what the site ships. *Act when* a finding reaches a runtime dependency, or upstream fixes land and `npm audit fix` can apply them without a major.
+- **`npm audit`: 7 findings (5 moderate, 2 high)** on 2026-12-29, all in build tooling (`css-what`, `domutils` and `css-select` through Astro's `svgo`, and `postcss-selector-parser` through `@tailwindcss/typography`), none in what the site ships. *Act when* a finding reaches a runtime dependency, or upstream fixes land and `npm audit fix` can apply them without a major.
 - **Build time**: about 30 s with a warm image cache and 6 to 10 minutes with an empty one, because a build writes ~1,800 optimized images (AVIF, WebP and JPG). The cache is kept between builds on Netlify, and in CI (`warm_image_cache.yaml` saves it from `main`). *Act when* builds get slow again: dropping WebP (AVIF plus the JPG fallback covers every browser) removes a third of the files.
 - **Search index size**: `search.json` is 370 KB uncompressed for 74 posts and grows with each one. It is fetched only when search opens. *Act when* opening search feels slow: lower the per-post cap in `src/pages/search.json.ts` (5,000 characters today).
 
