@@ -208,6 +208,7 @@ Not everything should be a container. These run on the host, which is Debian wit
 
 | Disk | What it has | Why |
 | :--- | :--- | :--- |
+| Small SSD (128 GB) | Only the system, OpenMediaVault | It can be installed again |
 | SSD (1 TB, 105 GB used) | Docker, every database, all the app data, the documents | It's used 24/7 |
 | Hard drive 1 (16 TB, 2.7 TB used) | Movies and series | Big files that are read from time to time |
 | Hard drive 2 (16 TB) | A daily copy of the media and the app data, with the dumps of the databases | It's only a copy |
@@ -273,14 +274,9 @@ I made this table by reading the compose files, not by stopping things.
 
 ## What I would do differently
 
-> [!tip] Start with the shared database
-> Adding the 8th app was a few lines. Moving an app from SQLite later is much more work.
-
-> [!tip] Keep the ports in one file
-> I have a table in the repo with every port, and no app uses its default one. Without it, choosing a port is trial and error.
-
-> [!tip] Look at the networks before the names
-> When two containers can't talk, the first question is if they are in the same network. With a table like the one above, it's a quick answer.
+* **Start with the shared database.** Adding the 8th app was a few lines. Moving an app from SQLite later is much more work.
+* **Keep the ports in one file.** I have a table in the repo with every port, and no app uses its default one. Without it, choosing a port is trial and error.
+* **Look at the networks before the names.** When two containers can't talk, the first question is if they are in the same network. With a table like the one above, it's a quick answer.
 
 And one thing that is still not right: Docker opens a published port **on every network of the host**. The router forwards nothing, so from the internet nobody can reach it, but any device at home can. If you want to limit that with a firewall, read first how <FancyLink linkText="Docker and firewalls" url="https://docs.docker.com/engine/network/packet-filtering-firewalls/"/> work together, because Docker writes its own rules.
 
