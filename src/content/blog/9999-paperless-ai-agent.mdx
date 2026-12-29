@@ -215,6 +215,11 @@ comm -23 originals.txt paperless.txt      # in my folders, but not in Paperless
 > [!success] Nothing was missing
 > The last command returned nothing: all of them were there. With `uniq -d` on the same list, before removing the repeated ones, you get the identical files with different names. I had 19 groups. If you change a file on the way, like the PDF of the next section, compare the new one.
 
+> [!warning] What this doesn't prove
+> It proves that no file is missing, but it doesn't look at the data. A document with the wrong company or the wrong type passes this check. For that I have the limits of the tool, and the line with the name before and after that I read for each document. **I haven't measured how many mistakes are left.**
+
+{/* TODO Villoro: I found no error rate in the sources. If you check 50 random documents by hand, "x of 50 had something wrong" would be the best number of the post. */}
+
 And a rule for the whole process: **copy, never move.** All the original files stayed in their folder. Later I restored the documents from the backup, and all the checksums were right.
 
 ## What went wrong
