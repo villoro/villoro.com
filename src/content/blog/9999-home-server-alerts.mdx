@@ -74,7 +74,7 @@ This is a short version. The API has a `unique` field: with it, the same call cr
 
 ```bash
 jq -c '.[]' checks.json | while read -r check; do
-    jq -c '. + {tz: "Europe/Andorra", channels: "*", unique: ["slug"]}
+    jq -c '. + {tz: "Europe/Madrid", channels: "*", unique: ["slug"]}
            | if .schedule then . else del(.tz) end' <<< "$check" \
       | curl -fsS -H "X-Api-Key: ${HC_API_KEY:?}" --json @- https://healthchecks.io/api/v3/checks/ \
       | jq -r '"\(.slug): \(.status)"'
