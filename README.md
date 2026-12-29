@@ -9,7 +9,7 @@ This is the code for my personal webpage and blog. You can view it live here: [v
 
 A static site built with [Astro](https://astro.build/) 7. The posts are MDX files in `src/content/blog/`, styled with [Tailwind CSS](https://tailwindcss.com/) 4, with no UI framework: the few interactive parts (search, theme switcher, copy link) are plain scripts inside `.astro` components. It is installable as a PWA and deployed on [Netlify](https://www.netlify.com/).
 
-`AGENTS.md` describes the layout of the code in detail, and `IMPROVEMENTS.md` lists what is planned.
+`AGENTS.md` describes the layout of the code in detail, `IMPROVEMENTS.md` lists what is planned for the site, and `POST_IDEAS.md` has the ideas for posts.
 
 ## Run the site
 
