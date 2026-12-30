@@ -95,10 +95,10 @@ It looks at `ID_LIKE` too, so a system based on Ubuntu is detected without being
 
 The packages have different names in each one, so there are two lists. A smarter solution would be a table with the name in each system, but two files of 20 lines are easier to understand.
 
-> [!failure] Problem: a package that changes its name
+> [!problem] a package that changes its name
 > In Ubuntu 26.04, `p7zip-rar` is called `7zip-rar`. With the old name the step fails in the new version, and with the new name it fails in the old one.
 
-> [!success] Fix: alternatives in the list
+> [!fix] alternatives in the list
 > A line can have two names, `7zip-rar|p7zip-rar`, and the script installs the first one that exists.
 
 <Accordion title="Step 10, in code">
@@ -238,7 +238,7 @@ Many programs tell you to install them like this:
 curl -fsSL https://example.com/install.sh | sh
 ```
 
-> [!failure] Problem: the download can be cut
+> [!problem] the download can be cut
 > The shell doesn't wait for the end of the download. If the connection drops in the middle, it has already run the first part, and **it can also run the last line, if what is left is still a valid command**.
 
 ![The connection drops in the middle](../../images/posts/2026/9999-workstation-curl-sh.svg)
@@ -256,7 +256,7 @@ WOULD RUN: rm -rf /home/me
 
 And the exit code of the second one was 0, so your script would continue as if everything was fine.
 
-> [!success] Fix: download it first
+> [!fix] download it first
 > With a file, `curl` ends with an error if the download is cut, and nothing runs:
 >
 > ```bash
