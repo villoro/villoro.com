@@ -3,15 +3,13 @@ slug: nas-as-code
 title: My NAS Is a Git Repo
 meta_title: How I manage my home NAS as code, from a git repo
 description: How I replaced the closed system of my NAS with OpenMediaVault and a git repo. The layout, host scripts that can run again, a deploy script of 33 lines, app settings through their API, what CI can check without a build, and what is still manual.
-date: 2026-12-25
+date: 2026-12-30
 writing_date: 2026-12-25
-image: /images/blog/9999-nas-git-repo-git-logo.jpg
+image: /images/blog/0076-nas-git-repo-git-logo.jpg
 category: cloud_devops
 tags: [NAS, Docker, Git, Automation]
-draft: true
+draft: false
 ---
-
-{/* Author notes. Sources: vnas README, docs/history.md, docs/os.md, bootstrap.sh, scripts/deploy.sh, ci.yml, git log and GitHub (counts from 2026-12-25). */}
 
 > [!info] Two years later
 > Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I threw that setup away, and what I have now.
@@ -30,7 +28,7 @@ The system that comes with the NAS (TOS) gave me other problems:
 
 So I installed <FancyLink linkText="OpenMediaVault" url="https://www.openmediavault.org/"/> (Debian with a web UI) and put everything else in a git repo.
 
-![Where the setup lives, before and now](../../images/posts/2026/9999-nas-as-code-before-after.svg)
+![Where the setup lives, before and now](../../images/posts/2026/0076-nas-as-code-before-after.svg)
 
 > [!abstract]
 > A home server should be rebuilt from **a repo and a backup**, not from memory. The repo says how everything is set up, the backup has the data, and the NAS only does `git pull` and runs what is there.
@@ -94,14 +92,12 @@ The important rule is that **every step is idempotent**: running it again leaves
 
 I thought about <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>. For one machine I prefer bash: there is nothing to install and anybody can read it. With 5 servers I would choose Ansible.
 
-{/* TODO Villoro: the Ansible comparison is mine, it isn't in the vnas docs. Do you agree with it? */}
-
 > [!danger] Formatting disks
 > "Run it again, it's safe" and "it formats the disks" can't be in the same script without a clear barrier. The scripts that format a disk need a variable (`FORMAT_SSD=yes` or `FORMAT_HDD=yes`) that is only used the first time. Without it, they only mount the disks that they already know.
 
 ## The stacks: one deploy script
 
-![From a pull request to a running container](../../images/posts/2026/9999-nas-as-code-deploy.svg)
+![From a pull request to a running container](../../images/posts/2026/0076-nas-as-code-deploy.svg)
 
 There is only one way to deploy, and it is a script of 33 lines. I run it from my computer after merging (`vnas` is an alias in my SSH config):
 
@@ -128,8 +124,6 @@ Each part is there for a reason:
 | `sops exec-env` | The passwords go to Docker as environment variables. There is no `.env` file on the disk (<FancyLink linkText="SOPS" url="https://getsops.io/"/>) |
 | `post-deploy.sh` | The settings that an app only accepts through its UI or its API |
 
-{/* TODO Villoro: link to the SOPS post here once it is published. */}
-
 > [!warning] Waiting is as good as your healthcheck
 > Without a healthcheck, `--wait` only waits until the container is running. An app that starts, fails to connect to the database and keeps retrying would look like a good deploy.
 
@@ -145,7 +139,7 @@ I think this makes the biggest difference. Many apps keep their configuration in
 
 It has a side effect that I like:
 
-![The repo wins](../../images/posts/2026/9999-nas-as-code-settings.svg)
+![The repo wins](../../images/posts/2026/0076-nas-as-code-settings.svg)
 
 If I change one of those settings in the UI to try it, **the next deploy puts it back**. To keep a change, I have to commit it, and then I also have to write why.
 
@@ -228,8 +222,6 @@ I don't want to pretend that everything is automatic. This is what the repo does
 
 > [!question] Would it really work from zero?
 > I don't know yet. I run the steps one by one all the time, and I tested restoring the databases and the documents from the backup. But I haven't rebuilt the whole NAS with this repo, so **that part is a plan and not a fact**.
-
-{/* TODO Villoro: true as far as I know (docs/storage.md mentions the restore test, nothing mentions a full rebuild). Confirm. */}
 
 ## Is it worth it?
 
