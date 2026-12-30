@@ -13,7 +13,7 @@ draft: true
 
 {/* Author notes. Sources: linux-workstation (public): README, bootstrap.sh, scripts/, tests/docker-test.sh, docs/testing.md, docs/fedora-first-run.md, CI runs. The `curl | sh` demo was run on 2026-12-25 with a local server that cuts the answer. */}
 
-## A new computer every few years
+## Motivation
 
 Setting up a computer is something you do once every few years, so you never remember how. A list of notes helps, but the commands get old, and they assume things you have already forgotten.
 
@@ -27,7 +27,7 @@ cd ~/GIT/linux-workstation
 ```
 
 > [!abstract]
-> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers this takes 3 minutes and costs nothing. And accept that they don't see everything: this post has a list of 5 problems that they missed.
+> A setup script that you run every three years is probably broken when you need it. **Test it on a clean machine in every change.** With containers this takes 3 minutes and costs nothing. They don't find everything, so this post also has a list of 5 problems that they missed.
 
 ## The structure
 
@@ -66,19 +66,19 @@ The numbers have gaps, so I can add a step in the middle. And they are useful to
 > [!warning] It's my setup
 > The repo has my apps and my choices, and some steps change important things. For example, step 16 changes the boot menu of a computer that also has Windows. Look at the list with `--dry-run`, and copy the parts that you like.
 
-## Four rules
+## Design decisions
 
 | Rule | Why |
 | :--- | :--- |
 | **You can always run it again** | Each step checks what is already installed. So I don't have a script to install and another one to update |
-| **Only bash** | A new computer doesn't have <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>, and sometimes not even Python. I don't want an installer for my installer |
+| **Only bash** | A new computer doesn't have <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>, and sometimes not even Python. With bash I don't need to install anything first |
 | **The lists are not in the code** | Adding a package is adding a line to a text file |
 | **No secrets** | The repo is public. I restore my passwords and keys by hand, and there is a document with the list |
 
 > [!note] Is bash enough?
 > With one user and two systems, it is: the whole repo has about 1,100 lines of bash, and <FancyLink linkText="ShellCheck" url="https://www.shellcheck.net/"/> looks at all of them in every PR. To configure 20 servers I would use Ansible.
 
-## Two systems, one script
+## Supporting Ubuntu and Fedora
 
 Pop!_OS uses `apt` and Fedora uses `dnf`. One function reads <FancyLink linkText="/etc/os-release" url="https://www.freedesktop.org/software/systemd/man/latest/os-release.html" company="systemd"/> and decides which one:
 
@@ -146,9 +146,9 @@ For the settings I use <FancyLink linkText="chezmoi" url="https://www.chezmoi.io
 > chezmoi apply
 > ```
 
-## Test it on a clean machine
+## Testing it in containers
 
-My computer is the worst place to test this, because everything is already installed. If the script forgets to install `curl`, I will never know.
+I can't test this well on my computer, because everything is already installed. If the script forgets to install `curl`, I won't notice it.
 
 A container is a clean computer that takes seconds to create:
 
@@ -200,14 +200,14 @@ It finds two kinds of problems:
 * **The ones I create**, like using a program before installing it.
 * **The ones that come from outside**, like a package that changes its name, or a URL that doesn't exist anymore.
 
-The second kind is the one that breaks old scripts. You didn't change anything, and it doesn't work.
+The second kind can break the script even if you didn't change anything.
 
 {/* TODO Villoro: CI only runs on PRs, so an outside change is only found with the next PR. Would a weekly scheduled run make sense? If you add it, the post gets better. */}
 
-> [!tip] Your repo doesn't change, but the internet does
-> If you don't change the repo often, add a run every week to the CI. If not, you will find the broken URL the day you have a new computer on the table.
+> [!tip] Run the tests every week
+> If you don't change the repo often, add a weekly run to the CI. If not, you will only find a broken URL the next time that you set up a computer.
 
-## What the containers didn't find
+## Limits of the containers
 
 ![What each test can see](../../images/posts/2026/9999-workstation-tests.svg)
 
@@ -228,9 +228,9 @@ None of them is serious, but you lose time with each one.
 
 There are also things I don't test: the drivers, the desktop and Secure Boot. For those there is a checklist to follow on the real machine.
 
-## Two things that I learned
+## Lessons learned
 
-### Don't pipe curl to sh
+### Installing programs with `curl`
 
 Many programs tell you to install them like this:
 
@@ -238,7 +238,7 @@ Many programs tell you to install them like this:
 curl -fsSL https://example.com/install.sh | sh
 ```
 
-> [!failure] Problem: the shell runs what has arrived
+> [!failure] Problem: the download can be cut
 > The shell doesn't wait for the end of the download. If the connection drops in the middle, it has already run the first part, and **it can also run the last line, if what is left is still a valid command**.
 
 ![The connection drops in the middle](../../images/posts/2026/9999-workstation-curl-sh.svg)
@@ -267,7 +267,7 @@ And the exit code of the second one was 0, so your script would continue as if e
 > [!note] Good installers protect you
 > Many of them put everything inside a function, and call it in the last line. If the file is cut before that line, the function is never called. I tested that too, and nothing runs. But you don't know if yours does it until you read it.
 
-### Save the log of each run
+### Saving the logs
 
 Each real run saves its log in `logs/`. If something fails on another computer, that file has everything. I added this for me, but it's also great for AI agents: I give them the log, and they usually find the problem without more questions.
 
@@ -275,13 +275,13 @@ Each real run saves its log in `logs/`. If something fails on another computer, 
 
 If you have one computer and you keep it for 5 years, probably not. A list of programs is enough.
 
-For me it is, for a reason I didn't expect. **I use it much more to change my computers than to install them.** When I find a tool that I like, I add it to the repo, and the other computer gets it the next time I run the script there. The last change was sharing the config of my AI agents, and it was one more step.
+For me it is, because **I use it much more to change my computers than to install them.** When I find a tool that I like, I add it to the repo, and the other computer gets it the next time I run the script there. The last change was sharing the config of my AI agents, and it was one more step.
 
 If you are also changing how you work with Python, step 30 is where I install uv. I wrote about it in <FancyLink linkText="Astral: uv and ruff" url="https://villoro.com/blog/astral-tools-uv-and-ruff/" dark="true"/>.
 
 ## Conclusion
 
-The script is the easy part. What makes it useful is that **something runs it from zero in every change, and that something isn't me**.
+I think the most useful part is that **the CI runs the script from zero in every change**, so I know that it still works.
 
 > [!tip] How to start
-> Don't write the whole thing. Write step 10: a text file with your packages, and a loop that installs them. Test it in a container the same day. Add the next step the day you need it.
+> Start only with step 10: a text file with your packages, and a loop that installs them. Test it in a container the same day. Add the next step the day you need it.
