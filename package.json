@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "npm@12.2.3",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "astro dev",
