@@ -1,0 +1,72 @@
+<svg viewBox="0 0 1600 760" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Four possible days of the same job</title>
+  <desc id="d">Timeline of a job that works, fails, hangs or never starts. A failure alerts at once; a job that hangs or never starts alerts at the end of the grace time.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="760" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Four possible days of the same job</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the offsite backup starts at 09:30, and has 3 hours of grace time</text>
+  <text x="60" y="228" text-anchor="start" font-size="23" font-weight="700" class="txt">A normal day</text>
+  <rect x="330.0" y="200" width="847.5" height="42" rx="8" class="row"/>
+  <polyline points="330.0,190 330.0,252" fill="none" class="gln" stroke-width="2.5"/>
+  <polyline points="1177.5,190 1177.5,252" fill="none" class="bln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <rect x="334.0" y="200" width="34" height="42" rx="8" class="gs"/>
+  <text x="385.0" y="228" text-anchor="start" font-size="20" font-weight="600" class="gt">start, then OK after 27 seconds</text>
+  <text x="1195.5" y="228" text-anchor="start" font-size="20" font-weight="600" class="mut">no e-mail</text>
+  <text x="60" y="353" text-anchor="start" font-size="23" font-weight="700" class="txt">It fails</text>
+  <rect x="330.0" y="325" width="847.5" height="42" rx="8" class="row"/>
+  <polyline points="330.0,315 330.0,377" fill="none" class="gln" stroke-width="2.5"/>
+  <polyline points="1177.5,315 1177.5,377" fill="none" class="bln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <rect x="334.0" y="325" width="34" height="42" rx="8" class="rs"/>
+  <text x="385.0" y="353" text-anchor="start" font-size="20" font-weight="600" class="rt">start, then the exit code: e-mail at once, with the log</text>
+  <text x="60" y="478" text-anchor="start" font-size="23" font-weight="700" class="txt">It hangs</text>
+  <rect x="330.0" y="450" width="847.5" height="42" rx="8" class="row"/>
+  <polyline points="330.0,440 330.0,502" fill="none" class="gln" stroke-width="2.5"/>
+  <polyline points="1177.5,440 1177.5,502" fill="none" class="bln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <rect x="334.0" y="450" width="839.5" height="42" rx="8" class="a"/>
+  <text x="753.75" y="478" text-anchor="middle" font-size="20" font-weight="600" class="at">start, and no result</text>
+  <text x="1195.5" y="478" text-anchor="start" font-size="20" font-weight="700" class="bt">e-mail</text>
+  <text x="60" y="603" text-anchor="start" font-size="23" font-weight="700" class="txt">It never starts</text>
+  <rect x="330.0" y="575" width="847.5" height="42" rx="8" class="row"/>
+  <polyline points="330.0,565 330.0,627" fill="none" class="gln" stroke-width="2.5"/>
+  <polyline points="1177.5,565 1177.5,627" fill="none" class="bln" stroke-width="2.5" stroke-dasharray="8 7"/>
+  <text x="753.75" y="603" text-anchor="middle" font-size="20" font-weight="600" class="mut">silence</text>
+  <text x="1195.5" y="603" text-anchor="start" font-size="20" font-weight="700" class="bt">e-mail</text>
+  <text x="330.0" y="700" text-anchor="middle" font-size="20" font-weight="600" class="mut">09:30</text>
+  <text x="1177.5" y="700" text-anchor="middle" font-size="20" font-weight="600" class="bt">12:30</text>
+  <text x="753.75" y="700" text-anchor="middle" font-size="20" font-weight="400" class="mut">grace time</text>
+</svg>
