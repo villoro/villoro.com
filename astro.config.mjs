@@ -148,6 +148,7 @@ export default defineConfig({
         "@/shortcodes/FileName.astro",
         "@/shortcodes/FancyLink.astro",
         "@/shortcodes/Notice.astro",
+        "@/shortcodes/ProblemFix.astro",
         "@/shortcodes/TerminalOutput.astro",
       ],
     }),
