@@ -337,7 +337,7 @@ Every new branch is `<type>/<short-name>`. There are no other types: if none fit
 | Type | Use it for | Example |
 | --- | --- | --- |
 | `post/` | Writing or changing a post. A new post is merged with `draft: true`, so it isn't on the live site | `post/nas-as-code` |
-| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Use the slug of the post | `deploy/nas-as-code` |
+| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Only when Villoro asks for it. Use the slug of the post | `deploy/nas-as-code` |
 | `feat/` | Something new in the site: a component, a page, a shortcode | `feat/copy-button` |
 | `fix/` | A bug | `fix/mobile-overflow` |
 | `docs/` | Only documentation: `AGENTS.md`, `README.md`, `IMPROVEMENTS.md`, `POST_IDEAS.md` | `docs/release-checklist` |
@@ -371,6 +371,8 @@ A post reaches the live site in **two PRs**:
 
 1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`. Open it as a **ready PR**: merging it publishes nothing.
 2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
+
+**Only create the `deploy/` branch when Villoro asks for it.** Merged posts can stay in `main` as drafts with no release date.
 
 The checklist for the `deploy/` branch:
 
