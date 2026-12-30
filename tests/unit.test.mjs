@@ -9,6 +9,7 @@ import similarItems from "../src/lib/utils/similarItems.ts";
 import { plainify, slugify } from "../src/lib/utils/textConverter.ts";
 import { withTrailingSlash } from "../src/lib/utils/url.ts";
 import { buildPost, slugifyTitle, yamlString } from "../scripts/new-post.mjs";
+import remarkCallouts from "../src/plugins/remark-callouts.mjs";
 import { isThinTag, MIN_POSTS_TO_INDEX_TAG } from "../src/lib/blogIndex.mjs";
 
 test("withTrailingSlash adds the slash to internal page URLs", () => {
@@ -74,6 +75,43 @@ test("plainifyMdx turns a post body into searchable text", () => {
 
 test("plainifyMdx keeps text that only looks like a callout", () => {
   assert.match(plainifyMdx("An array like [!important] stays."), /\[!important\]/);
+});
+
+// The mdast of `> [!type] title` + `> body`, and what the plugin turns it into
+const text = (value) => ({ type: "paragraph", children: [{ type: "text", value }] });
+const callout = (type, title) => ({ type: "blockquote", children: [text(`[!${type}] ${title}\nbody`)] });
+const renderCallouts = (...children) => {
+  const tree = { type: "root", children };
+  remarkCallouts()(tree);
+  return tree.children.map(({ name, attributes = [], children }) => ({
+    name,
+    props: Object.fromEntries(attributes.map((a) => [a.name, a.value])),
+    slots: children.filter((c) => c.name === "Fragment").map((c) => c.attributes[0].value),
+  }));
+};
+
+test("a [!problem] followed by a [!fix] becomes one card, and the next pair another one", () => {
+  assert.deepEqual(
+    renderCallouts(callout("problem", "A"), callout("fix", "B"), callout("problem", "C"), callout("fix", "D")),
+    [
+      { name: "ProblemFix", props: { problemTitle: "A", fixTitle: "B" }, slots: ["problem", "fix"] },
+      { name: "ProblemFix", props: { problemTitle: "C", fixTitle: "D" }, slots: ["problem", "fix"] },
+    ],
+  );
+});
+
+test("a [!problem] and a [!fix] with something in between stay as two cards", () => {
+  assert.deepEqual(
+    renderCallouts(callout("problem", "A"), text("in between"), callout("fix", "B")).map((n) => n.props),
+    [{ problemTitle: "A" }, {}, { fixTitle: "B" }],
+  );
+});
+
+test("the other callouts are still a Notice, also next to a pair", () => {
+  assert.deepEqual(
+    renderCallouts(callout("hint", "T"), callout("problem", "A"), callout("fix", "B"), callout("info", "I")).map((n) => [n.name, n.props.type]),
+    [["Notice", "tip"], ["ProblemFix", undefined], ["Notice", "info"]],
+  );
 });
 
 const post = (id, category, tags, date) => ({

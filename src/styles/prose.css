@@ -5,7 +5,8 @@
  *
  * Covers: inline code, code blocks (Shiki), paragraphs/lists, counter-numbered
  * headings (H2..H5), prose links + FancyLink, block images, blockquote,
- * TerminalOutput / FileName / Notice shortcodes, tables, and TOC active state.
+ * TerminalOutput / FileName / Notice / ProblemFix shortcodes, tables, and TOC
+ * active state.
  */
 
 /* ── Inline code ──────────────────────────────────────── */
@@ -525,6 +526,78 @@
   margin: 0;
   border-radius: 2px;
   vertical-align: middle;
+}
+
+/* A code block, list or table at the end adds its own margin to the padding */
+.al-body .article-content .notice > .ml-4 > :last-child,
+.al-body .article-content .problem-fix__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── Problem + fix card (shortcode) ──────────────────── */
+.al-body .article-content .problem-fix {
+  margin: 24px 0;
+  padding: 18px 20px;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-grey-300);
+  border-radius: 12px;
+}
+.al-body .article-content .problem-fix__part {
+  position: relative;
+  display: flex;
+  gap: 14px;
+}
+.al-body .article-content .problem-fix__part + .problem-fix__part {
+  margin-top: 20px;
+}
+/* The line from the problem icon down to the fix icon */
+.al-body .article-content .problem-fix__part:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 32px -14px;
+  inset-inline-start: 10px;
+  width: 2px;
+  background: var(--color-grey-300);
+}
+.al-body .article-content .problem-fix__part--problem {
+  --part-color: var(--color-problem);
+}
+.al-body .article-content .problem-fix__part--fix {
+  --part-color: var(--color-fix);
+}
+.al-body .article-content .problem-fix__icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--part-color);
+}
+.al-body .article-content .problem-fix__icon path {
+  fill: none;
+  stroke: var(--color-surface-card);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.al-body .article-content .problem-fix__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.al-body .article-content .problem-fix__body p {
+  margin: 0 0 8px;
+}
+.al-body .article-content .problem-fix__body > p:last-child {
+  margin-bottom: 0;
+}
+/* In dark mode the card and the inline code share grey-100 */
+.dark .al-body .article-content .problem-fix__body :not(pre) > code {
+  background: var(--color-grey-300);
+}
+.al-body .article-content .problem-fix__title {
+  font-weight: 700;
+  color: var(--color-navy-900);
+}
+.al-body .article-content .problem-fix__label {
+  color: var(--part-color);
 }
 
 /* ── Tables ──────────────────────────────────────────── */

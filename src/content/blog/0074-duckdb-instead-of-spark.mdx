@@ -404,16 +404,16 @@ On SQL Server, we assumed that running the seven heaviest tables one by one was 
 
 When DuckDB runs out of memory, it **spills**: it writes the data it has already processed to a temporary folder on disk and reads it back when it needs it. That's what lets it read a table bigger than its memory. But running several tables at once gave us two memory problems.
 
-> [!failure] Problem: every table thought it had the whole machine
+> [!problem] every table thought it had the whole machine
 > By default, each DuckDB may use up to 80% of the machine's memory, and it knows nothing about the other DuckDBs in the same process. Stage two big tables at once, and together they can ask for more memory than the container has. Nobody gets an error: the operating system kills the whole task (an *OOM kill*, exit code 137), and every table running in it fails.
 
-> [!success] Fix: a shared budget
+> [!fix] a shared budget
 > All the DuckDBs in a process share 70% of the container's memory, split evenly. Each time a table starts or ends, the split is recalculated and every running DuckDB gets its new `memory_limit`, even in the middle of a query.
 
-> [!failure] Problem: one step that doesn't fit
+> [!problem] one step that doesn't fit
 > Spilling isn't magic. Think of a desk and a filing cabinet: finished pages go to the cabinet (disk), but the page you're working on has to fit on the desk (memory). A table with very long texts can need more room for a single step than its share. This time DuckDB raises an out-of-memory error, and only that table fails.
 
-> [!success] Fix: retry with a bigger share
+> [!fix] retry with a bigger share
 > Prefect retries the failed table, and the retry counts double when the memory is split (triple on the second retry). The extra room comes from the other tables, not from the container.
 
 ![Sharing memory between tables](../../images/posts/2026/0074-duckdb-memory-budget.svg)
@@ -446,12 +446,12 @@ def share_memory():
 
 Spilling moves the problem from memory to disk, and the disk is finite too. Our tasks have about 20 GiB of local disk, and on a big enough table, that's where a single machine stops.
 
-> [!failure] Problem: the disk filled up, and DuckDB called it "out of memory"
+> [!problem] the disk filled up, and DuckDB called it "out of memory"
 > We found it with a backfill: re-reading a year of the heaviest tables, about 196M rows, on a 4 vCPU / 8 GB task. Tables of 15 to 27M rows took 9 to 16 minutes each. But the three largest wide tables (27M, 39M and 67M rows) failed after spilling about 14 GiB. Memory was fine.
 >
 > The error said out of memory, though. So our "retry with a bigger share" kicked in, and re-read each table three times, 14 to 32 minutes each time, to fail in exactly the same way.
 
-> [!success] Fix: tell them apart, and don't retry a full disk
+> [!fix] tell them apart, and don't retry a full disk
 > A full spill folder mentions `max_temp_directory_size` in the error, so that one is no longer retried. For tables that big, read them in time windows (a month at a time, say), or give the task more disk.
 
 This is the honest edge of the single-machine approach, and the point where a bigger setup starts to make sense.
