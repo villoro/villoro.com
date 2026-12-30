@@ -72,6 +72,13 @@ ignore = "bash -c '[ \"${HEAD%%/*}\" = dependabot ]'"
   status = 301
 
 
+# Renamed categories
+[[redirects]]
+  from = "/categories/hardware"
+  to = "/categories/homelab/"
+  status = 301
+
+
 # Old posts
 [[redirects]]
   from = "/post/personal_web"
