@@ -23,7 +23,7 @@ Personal website/blog for Arnau Villoro (Data Engineer, Barcelona). Static Astro
 | Comments    | Giscus                                            |
 | Deploy      | Netlify (auto on push to `main`)                  |
 | PWA         | `@vite-pwa/astro` (service worker, manifest)      |
-| Node        | **22.x required** (`engines.node`, `.nvmrc`)      |
+| Node        | **24.x required** (`engines.node`, `.nvmrc`)      |
 
 ## Commands
 
@@ -405,5 +405,5 @@ The checklist for the `deploy/` branch:
 - **`ThemeSwitcher` takes no props** (`className` was removed; it was always undefined).
 - **Reading time** is computed by `readingTimeForPost(post)` from the raw MDX `post.body` (typed on collection entries since Astro 7).
 - **Tailwind v4** — config is in the `@theme` block (in `generated-theme.css`); there is no `tailwind.config.js`.
-- **Astro 7 requires Node 22.x.** If you see `Node.js v20.x is not supported`, that's a local env issue, not the repo (`nvm use` reads `.nvmrc`).
+- **The Node version lives in two places:** `.nvmrc` (read by `nvm use`, both GitHub workflows and Netlify, where it wins over the dashboard setting) and `engines.node` in `package.json`. Change both together. An `EBADENGINE` warning or `Node.js v20.x is not supported` means your shell runs another version: run `nvm use`.
 - **Pages are cached network-first by the service worker** (`astro.config.mjs`, `AstroPWA`). A stale page after a deploy means the network was slow or offline, not a precache bug; don't add HTML to `globPatterns`.
