@@ -78,12 +78,12 @@ I chose 10:00 and not 4:00 because at night the house is silent, and I would hea
 
 Some apps run all day and also want to read the media.
 
-> [!failure] Problem: turning off the scans isn't enough
+> [!problem] turning off the scans isn't enough
 > I turned off all the scheduled scans. But the apps also have tasks at startup, health checks and refreshes that you can't always turn off. And an update can add a new one, or change a default.
 
 When it fails there is no error. **You only find out because you hear the disk.**
 
-> [!success] Fix: hide the disk
+> [!fix] hide the disk
 > Outside the window, the media folder of the app is an empty folder of the SSD. So the tasks of the app can't wake the disk.
 
 ### Mounting the disk only in the windows
@@ -223,20 +223,20 @@ These are the causes that I found. **Two of them were my own scripts.**
 
 ### My health check
 
-> [!failure] Problem: a disk that was awake never slept again
+> [!problem] a disk that was awake never slept again
 > Every 15 minutes, my health check asked the disks for their SMART status. I had thought about it: it only asked if the disk was already awake. But the question also **resets the idle timer of the disk**.
 
 ![How a health check keeps a disk awake](../../images/posts/2026/9999-quiet-nas-idle-timer.svg)
 
-> [!success] Fix: ask only in the windows
+> [!fix] ask only in the windows
 > Now it reads the SMART data only between 10:00 and 12:00, and between 16:00 and 18:00, when the disks are working anyway. If a disk starts to fail at night, I will know it in the next window. I accept that.
 
 ### My setup script
 
-> [!failure] Problem: setting the sleep time wakes the disk
+> [!problem] setting the sleep time wakes the disk
 > The script that configures the disks can run again at any time. But sending the `hdparm` command wakes a disk that is sleeping.
 
-> [!success] Fix: only when something changed
+> [!fix] only when something changed
 > The setting is in a systemd service that runs when the NAS starts. Now the script compares that file with the one in the repo, and only runs it if they are different.
 
 ### Other causes
