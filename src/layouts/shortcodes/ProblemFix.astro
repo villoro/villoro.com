@@ -1,0 +1,57 @@
+---
+// A problem and its fix in one card. Emitted by src/plugins/remark-callouts.mjs
+// for a `> [!problem] title` block followed by a `> [!fix] title` one.
+// Either half can be missing: then the card only shows the other one.
+// Styles live in src/styles/prose.css (.problem-fix*).
+// The titles can't be called `problem` and `fix`: a slot hides the prop with its name.
+interface Props {
+  problemTitle?: string;
+  fixTitle?: string;
+}
+
+const PARTS = [
+  {
+    name: "problem",
+    label: "Problem",
+    title: Astro.props.problemTitle,
+    icon: "M5 5l6 6M11 5l-6 6",
+  },
+  {
+    name: "fix",
+    label: "Fix",
+    title: Astro.props.fixTitle,
+    icon: "M4.2 8.4l2.6 2.6 5-5.6",
+  },
+].filter(({ name }) => Astro.slots.has(name));
+
+const parts = await Promise.all(
+  PARTS.map(async (part) => ({
+    ...part,
+    body: await Astro.slots.render(part.name),
+  })),
+);
+---
+
+<div class="problem-fix">
+  {parts.map(({ name, label, title, icon, body }) => (
+    <div class={`problem-fix__part problem-fix__part--${name}`}>
+      <svg
+        class="problem-fix__icon"
+        viewBox="0 0 16 16"
+        width="22"
+        height="22"
+        aria-hidden="true"
+      >
+        <circle cx="8" cy="8" r="8" fill="currentColor" />
+        <path d={icon} />
+      </svg>
+      <div class="problem-fix__body">
+        <p class="problem-fix__title">
+          <span class="problem-fix__label">{title ? `${label}:` : label}</span>{" "}
+          {title}
+        </p>
+        <Fragment set:html={body} />
+      </div>
+    </div>
+  ))}
+</div>
