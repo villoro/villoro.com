@@ -326,9 +326,9 @@ Every new branch is `<type>/<short-name>`. There are no other types: if none fit
 | `fix/` | A bug | `fix/mobile-overflow` |
 | `docs/` | Only documentation: `AGENTS.md`, `README.md`, `IMPROVEMENTS.md`, `POST_IDEAS.md` | `docs/release-checklist` |
 | `deps/` | Updating dependencies by hand (Dependabot uses its own `dependabot/` branches) | `deps/update-all` |
-| `chore/` | The rest: CI, tooling, config, cleanups | `chore/node-24` |
+| `chore/` | The rest: CI, tooling, config, cleanups | `chore/warm-image-cache` |
 
-**Never rename a branch that has an open PR:** GitHub closes the PR. The older ones (`post-nas-docker-architecture`, `node-24`...) keep their name until they are merged.
+**Never rename a branch that has an open PR:** GitHub closes the PR. The older ones (`post-nas-docker-architecture`, `post-global-agent-config`...) keep their name until they are merged.
 
 ## Writing blog posts with Villoro
 
