@@ -3,15 +3,13 @@ slug: home-server-alerts
 title: A Server Can't Tell You It Is Dead
 meta_title: Alerts for a home server with Healthchecks.io
 description: The alert that matters most is the one you get when nothing arrives. How I monitor a home server with Healthchecks.io, a small wrapper for systemd timers and one health script, and the false alarms I had to remove.
-date: 2026-12-25
+date: 2026-12-31
 writing_date: 2026-12-25
-image: /images/blog/9999-server-is-dead-robot-undertaker.jpg
+image: /images/blog/0077-server-is-dead-robot-undertaker.jpg
 category: cloud_devops
 tags: [NAS, Monitoring, Linux, Automation]
-draft: true
+draft: false
 ---
-
-{/* Author notes. Sources: vnas stacks/alerts (README, checks.json), scripts/hc.sh, scripts/health.sh, PRs #84, #92, #100, #112, and the journal of vnas-health. */}
 
 ## Silence is not good news
 
@@ -24,7 +22,7 @@ In all those cases you get the same as when everything is fine: nothing.
 
 This is called a <FancyLink linkText="dead man's switch" url="https://en.wikipedia.org/wiki/Dead_man%27s_switch" dark="true"/>, like the one in trains, that stops them if the driver releases the handle.
 
-![The alert has to come from outside](../../images/posts/2026/9999-alerts-dead-man-switch.svg)
+![The alert has to come from outside](../../images/posts/2026/0077-alerts-dead-man-switch.svg)
 
 ## Healthchecks.io
 
@@ -38,7 +36,7 @@ The <FancyLink linkText="free plan" url="https://healthchecks.io/pricing/"/> has
 
 These are four possible days of my offsite backup:
 
-![Four days of the same job](../../images/posts/2026/9999-alerts-grace-time.svg)
+![Four days of the same job](../../images/posts/2026/0077-alerts-grace-time.svg)
 
 The first two would also work with a normal e-mail. **The last two are the reason to use this.** A job that hangs doesn't fail, and a job that never starts doesn't run any code that could alert you.
 
@@ -163,7 +161,7 @@ Creating alerts is easy. **The hard part is to keep reading them after a month.*
 > [!failure] Problem: an e-mail about something I can't fix
 > The healthcheck of the VPN container fails when the servers of the provider have problems. I got the e-mail, and there was nothing I could do.
 
-![A problem that fixes itself](../../images/posts/2026/9999-alerts-grace-container.svg)
+![A problem that fixes itself](../../images/posts/2026/0077-alerts-grace-container.svg)
 
 > [!success] Fix: give it time
 > An unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
@@ -177,8 +175,6 @@ The price is that if the VPN really breaks, I will know it three hours later. Fo
 
 > [!success] Fix: check when it's free
 > Now it only reads them in the hours when they are already working. **A check isn't free**: think about what it touches.
-
-{/* TODO Villoro: link here to the post about the hard drives once it is published: the whole story is there. */}
 
 ### The planned shutdown
 
