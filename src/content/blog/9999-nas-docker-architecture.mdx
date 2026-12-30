@@ -136,16 +136,16 @@ networks:
 
 ### Problems with the networks
 
-> [!failure] Problem: the worker can't find the NAS by its name
+> [!problem] the worker can't find the NAS by its name
 > From my computer, Lightdash is `http://vnas:5011`. That name comes from <FancyLink linkText="Tailscale" url="https://tailscale.com/docs/features/magicdns"/>, and it doesn't work inside a container. With that address, the pipeline can't publish the dashboards.
 
-> [!success] Fix: a network, and the name of the container
+> [!fix] a network, and the name of the container
 > Both containers join `lightdash-publish`, and the worker uses `http://lightdash:8080`: the name of the container, and the port **inside** it. With `internal: true`, that network connects the two and gives no way out to the internet.
 
-> [!failure] Problem: there is no order between stacks
+> [!problem] there is no order between stacks
 > In compose, `depends_on` only works inside a stack. After a restart of the NAS, an app can start before Postgres is ready, and it fails.
 
-> [!success] Fix: restart until the database is ready
+> [!fix] restart until the database is ready
 > The 19 containers have `restart: unless-stopped`. The app tries again until the database answers. It's simple, and I haven't needed anything else.
 
 > [!tip] One stack creates the network, the others join
