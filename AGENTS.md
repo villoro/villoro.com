@@ -328,7 +328,7 @@ Every new branch is `<type>/<short-name>`. There are no other types: if none fit
 | `deps/` | Updating dependencies by hand (Dependabot uses its own `dependabot/` branches) | `deps/update-all` |
 | `chore/` | The rest: CI, tooling, config, cleanups | `chore/warm-image-cache` |
 
-**Never rename a branch that has an open PR:** GitHub closes the PR. The older ones (`post-nas-docker-architecture`, `post-global-agent-config`...) keep their name until they are merged.
+**Never rename a branch that has an open PR:** GitHub closes the PR. If Villoro asks for it anyway, open a new PR from the new branch and link it from the old one.
 
 ## Writing blog posts with Villoro
 
@@ -353,8 +353,8 @@ Posts are co-written, not generated in one go:
 
 A post reaches the live site in **two PRs**:
 
-1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`.
-2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. It stays open until the publish day, and merging it is what publishes the post.
+1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`. Open it as a **ready PR**: merging it publishes nothing.
+2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
 
 The checklist for the `deploy/` branch:
 
