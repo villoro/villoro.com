@@ -13,10 +13,10 @@ draft: true
 
 {/* Author notes. Sources: vagents-config (private repo: don't link it, don't quote ABOUT.md): README, AGENTS.md, install.sh, scripts/check_skills.py, skills/. Sizes from 2026-12-25. */}
 
-> [!info] My rules, not the rules of the team
+> [!info] Continuation of another post
 > This continues <FancyLink linkText="A Multi-Agent Setup That Learns" url="https://villoro.com/blog/multi-agent-setup/" dark="true"/>. That post is about the rules of a team, shared between repos. This one is about **my own** rules.
 
-## The same corrections in every repo
+## Motivation
 
 In the previous post I explained how our team shares instructions for AI agents. It works well, but it has a limit: it only covers the repos of the team.
 
@@ -29,7 +29,7 @@ I also have personal projects: this blog, my NAS, a data pipeline. In each of th
 **These rules are about how I like to work**, so they should follow me to every repo.
 
 > [!abstract]
-> Personal rules for agents belong in **one private repo, linked into every tool, and with less priority than the rules of each project.** The files are simple Markdown, and the "installation" is a script that creates symlinks. What gives it value is the habit of turning each correction into a rule.
+> Personal rules for agents belong in **one private repo, linked into every tool, and with less priority than the rules of each project.** The files are simple Markdown, and the "installation" is a script that creates symlinks. I think the most useful part is turning each correction into a rule.
 
 ## What is in the repo
 
@@ -42,7 +42,7 @@ I also have personal projects: this blog, my NAS, a data pipeline. In each of th
 | `skills/` | How to do one kind of task: write Python, write a text, name a file | When the task needs it |
 | `install.sh` | Links everything into the tools | On each computer |
 
-### What goes in every session
+### What is loaded in every session
 
 `AGENTS.md` is loaded in **every** session, so each line costs tokens every time, also when I only ask for the name of a function.
 
@@ -128,10 +128,10 @@ Three details that are easy to miss:
 > [!note] Deleted skills leave broken links
 > If I delete or rename a skill, its link stays there and points to nothing. The script removes them, but only the ones that point to this repo.
 
-> [!failure] Not everything can be a link
+> [!failure] The settings can't be a link
 > The settings of Claude Code are in a JSON file where other programs also write. With a symlink, their changes would end in my repo. So the script **merges** my keys into that file, and leaves the rest as it is.
 
-### Only what works in both
+### Supporting both tools
 
 I use both tools, many times one next to the other. So the rule is that everything has to work in both:
 
@@ -141,7 +141,7 @@ I use both tools, many times one next to the other. So the rule is that everythi
 
 The exception is subagents, because each tool has its own format. When I can choose, I write a skill.
 
-## Which rule wins
+## Priority of the rules
 
 ![Which rule wins](../../images/posts/2026/9999-agents-which-rule-wins.svg)
 
@@ -159,7 +159,7 @@ For example, one of my rules is that every PR is merged with squash. In a projec
 In the team we share the instructions with <FancyLink linkText="a git submodule" url="https://villoro.com/blog/multi-agent-setup/#a-shared-skills-repo-mounted-as-a-submodule" dark="true"/> in each repo. I thought about doing the same, and it's a bad idea for personal rules:
 
 * **My colleagues couldn't download it**, because it's private.
-* **My preferences would apply to their agents.** Nobody wants that.
+* **My preferences would apply to their agents**, and they may prefer other things.
 * I would need to add it to every repo.
 
 With a global config, none of the repos knows that it exists.
@@ -171,9 +171,9 @@ With a global config, none of the repos knows that it exists.
 | Version | Fixed in each repo | The last one downloaded on each computer |
 | A bad change | Affects the repos that update | Affects everything at once |
 
-The last row is the price. For one person it's fine.
+The last row is a disadvantage, but for one person it's fine.
 
-## The prefix
+## Prefix for the skills
 
 > [!failure] Problem: two skills with the same name
 > The first skills had simple names, like `python-style`. But I also install this on my work computer, and there the team has its own skills. With two skills with the same name, I can't be sure which one the agent will use.
@@ -219,9 +219,9 @@ sys.exit(1 if errors else 0)
 
 </Accordion>
 
-## How a correction becomes a rule
+## Turning corrections into rules
 
-This is the part that gives value to everything else. One of the first rules in my `AGENTS.md` is about this:
+I think this is the most useful part. One of the first rules in my `AGENTS.md` is about this:
 
 > [!quote] AGENTS.md
 > Every session is a chance to commit something: a rule, a decision, a fix to the docs, here or in the repo you are working on. Don't keep lessons in private agent memory or only in the chat: they get lost.
@@ -268,7 +268,7 @@ The script that prepares my computers clones this repo and runs the installer, s
 
 {/* TODO Villoro: link to the workstation post here once it is published. */}
 
-## What doesn't work so well
+## Limitations
 
 * **A rule isn't a guarantee.** Agents forget them, mostly in long sessions. If something can be checked by a script or <FancyLink linkText="a hook" url="https://villoro.com/blog/github-hooks/" dark="true"/>, that is better than a rule.
 * **It grows.** Every correction is a candidate, and a long file is read worse. From time to time I have to remove things.
@@ -278,7 +278,7 @@ The script that prepares my computers clones this repo and runs the installer, s
 
 ## Conclusion
 
-The rules of a project tell the agents about the project, and nobody tells them about you. One repo with a few files solves it, and it takes less time than correcting the same thing for the tenth time.
+The rules of a project don't say how I like to work. One private repo with a few files solves it, and I don't need to correct the same things in every project.
 
 > [!tip] How to start
 > 1. Create a private repo with one `AGENTS.md`, and link it to the tools that you use.
