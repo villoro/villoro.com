@@ -11,14 +11,14 @@ tags: [NAS, Docker, Git, Automation]
 draft: false
 ---
 
-> [!info] Continuation of another post
-> Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I replaced that setup, and what I have now.
+> [!info] Two years later
+> Two years ago I wrote <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. This post explains why I threw that setup away, and what I have now.
 
-## Motivation
+## A list of clicks is not a backup
 
 My previous post was a long list of steps: click here, install this app, change that setting. I wrote it "as a personal reference in case I need to reinstall".
 
-When I had to do it, I saw the problem. The post says where to click, but not always why, and nothing tells me if I forgot a step. **So a list of steps isn't enough to rebuild a server.**
+When I had to do it, I saw the problem. The post says where to click, but not always why, and nothing tells me if I forgot a step. **A list of clicks is not a backup of a server.**
 
 The system that comes with the NAS (TOS) gave me other problems:
 
@@ -31,7 +31,7 @@ So I installed <FancyLink linkText="OpenMediaVault" url="https://www.openmediava
 ![Where the setup lives, before and now](../../images/posts/2026/0076-nas-as-code-before-after.svg)
 
 > [!abstract]
-> I think you should be able to rebuild a home server with only **a repo and a backup**. The repo says how everything is set up, the backup has the data, and the NAS only does `git pull` and runs what is there.
+> A home server should be rebuilt from **a repo and a backup**, not from memory. The repo says how everything is set up, the backup has the data, and the NAS only does `git pull` and runs what is there.
 
 ## Why OpenMediaVault
 
@@ -78,7 +78,7 @@ The setup has two parts, and each one has its own script:
 | When I run it | When I change something in the system: rarely | When I change an app: often |
 | Example | `bootstrap.sh --only 60` runs only step 60, the backups | `deploy.sh paperless` updates only Paperless |
 
-## Setting up the host
+## The host: small steps you can run again
 
 Everything on the host is a numbered script: `20-ssd.sh`, `30-docker.sh`, `40-tailscale.sh`, `60-backup.sh`, and so on. `bootstrap.sh` runs all of them in order, or only some:
 
@@ -95,7 +95,7 @@ I thought about <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>.
 > [!danger] Formatting disks
 > "Run it again, it's safe" and "it formats the disks" can't be in the same script without a clear barrier. The scripts that format a disk need a variable (`FORMAT_SSD=yes` or `FORMAT_HDD=yes`) that is only used the first time. Without it, they only mount the disks that they already know.
 
-## Deploying the stacks
+## The stacks: one deploy script
 
 ![From a pull request to a running container](../../images/posts/2026/0076-nas-as-code-deploy.svg)
 
@@ -124,15 +124,15 @@ Each part is there for a reason:
 | `sops exec-env` | The passwords go to Docker as environment variables. There is no `.env` file on the disk (<FancyLink linkText="SOPS" url="https://getsops.io/"/>) |
 | `post-deploy.sh` | The settings that an app only accepts through its UI or its API |
 
-> [!warning] It needs a good healthcheck
+> [!warning] Waiting is as good as your healthcheck
 > Without a healthcheck, `--wait` only waits until the container is running. An app that starts, fails to connect to the database and keeps retrying would look like a good deploy.
 
-### App settings
+### The settings that aren't in a file
 
 I think this makes the biggest difference. Many apps keep their configuration in a database, and you change it by clicking.
 
-> [!failure] Problem: the settings aren't in the repo
-> With only the `compose.yaml`, a new NAS would have all the apps running and none of them set up. I would have to configure them by hand again.
+> [!failure] Problem: the repo has the container, but not the app I use
+> With only the `compose.yaml`, a new NAS would have all the apps running and none of them set up. The clicks would be back.
 
 > [!success] Fix: the settings go through the API, in every deploy
 > For those apps, `post-deploy.sh` calls the API and leaves the settings as the repo says. I still use the UI to look for the setting that I need. Then I write it in the script.
@@ -168,7 +168,7 @@ Starting from the current settings is important. If you send only your two value
 
 </Accordion>
 
-## Checks in CI
+## CI for a repo without a build
 
 There is nothing to compile here, but there is a lot to check. Every PR runs:
 
@@ -198,7 +198,7 @@ Once a month, <FancyLink linkText="Dependabot" url="https://docs.github.com/en/c
 
 I prefer this to a tool that updates the containers by itself. When something stops working, the first question is "what changed?", and the answer is in `git log`.
 
-## Documenting the decisions
+## Decisions are also in the repo
 
 The scripts say what the NAS does, but not **why**. So the repo also has a `docs/` folder with what I chose, what I discarded and what I accepted in exchange. This is one of those decisions, shortened:
 
@@ -221,7 +221,7 @@ I don't want to pretend that everything is automatic. This is what the repo does
 | Deploying | Merging a PR doesn't deploy it. I like deciding when |
 
 > [!question] Would it really work from zero?
-> I don't know yet. I run the steps one by one all the time, and I tested restoring the databases and the documents from the backup. But I haven't rebuilt the whole NAS with this repo, so **I can't say that it works**.
+> I don't know yet. I run the steps one by one all the time, and I tested restoring the databases and the documents from the backup. But I haven't rebuilt the whole NAS with this repo, so **that part is a plan and not a fact**.
 
 ## Is it worth it?
 
