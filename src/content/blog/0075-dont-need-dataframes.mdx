@@ -206,14 +206,14 @@ Dropping awswrangler means the write is our code now: the merge, the deduplicati
 
 #### We could stage it, but not merge it
 
-> [!failure] Problem: the merge didn't fit, whatever we tried
+> [!problem] the merge didn't fit, whatever we tried
 > A backfill of 5 months of Salesforce `Task` is 3.8M rows, merged into a table of 36M. Staging them was fine on a 4 GB task: all the rows were in DuckDB. But the `MERGE` wasn't: DuckDB spilled 9 GiB to disk and still ran out of memory. Giving DuckDB a smaller share of the memory, so it would spill earlier, only made it fail sooner.
 
 We assumed the size of the destination table was the problem. It wasn't: a merge of 978k rows into the same 36M took 17 seconds. In these runs, what made the difference was **how many rows we merged at once** (and how wide they were), not how big the destination table was. As far as we can tell, DuckDB builds the join from the new rows and streams the destination table, so the table's size costs time more than memory.
 
 #### Merge in batches
 
-> [!success] Fix: merge in batches
+> [!fix] merge in batches
 > Split the staged rows in batches of about 1M (`max_merge_rows`) and merge them one at a time, each one its own commit. The same 3.8M rows on the same 4 GB task: **4 merges, 6 minutes**, under 1 GiB spilled each.
 
 This also corrects the previous post. There, a moodle backfill failed after filling the disk, and I wrote that this was where one machine stops (the section "How much disk: where one machine stops"). It wasn't the machine, it was the single merge. The same test now, 27M rows into a table of 206M on an 8 GB task:
@@ -240,10 +240,10 @@ Staging gives us a simpler way. The rows are all in DuckDB before the first writ
 
 Before a merge, the staged rows need one row per key. We used to deduplicate every time, which rewrote the whole staged table.
 
-> [!failure] Problem: 7.5 minutes to remove nothing
+> [!problem] 7.5 minutes to remove nothing
 > On 1.74M wide `Opportunity` rows, the deduplication took 7.5 minutes, and almost always found nothing to remove.
 
-> [!success] Fix: count first
+> [!fix] count first
 > Count the repeated keys, reading only the key columns, which is cheap. If there are none, skip it. If there are, delete only the extra rows instead of rewriting the table. Locally, on 1M rows of 200 columns, it went from **13 s to 0.1 s**.
 
 <Accordion title="The deduplication, in code">
@@ -282,10 +282,10 @@ if keyless or repeated:
 
 The natural way to backfill an incremental table is to run it with an older `min_ts`, in windows on the same column it uses every day. In Salesforce that's `SystemModstamp`, its version of the usual `updated_at` (or `last_modified_at`) column: when the row last changed.
 
-> [!failure] Problem: a window that moves while you read it
+> [!problem] a window that moves while you read it
 > `SystemModstamp` changes every time a row changes. A row edited while the backfill reads it jumps forward, past the rows already read (or out of the window), so it's read later or not at all, and the progress in the logs looks further along than it really is.
 
-> [!success] Fix: use the creation date
+> [!fix] use the creation date
 > A backfill reads the rows **created** in each window (`CreatedDate`, which never changes), and merges them as usual. Rows that change while it runs are picked up by the next incremental run. 5 months of `Task` per run on a 4 GB task: 64 minutes reading, 6 minutes merging.
 
 > [!warning] Don't run a backfill next to the schedule
@@ -297,10 +297,10 @@ With pandas, the chunk size was a trade-off. Each chunk was a write to the lake 
 
 With staging, that trade-off is gone: each chunk only goes to the DuckDB temp table, and the lake gets one write at the end ([small pages in, big batches out](#el-without-a-frame-rows-in-arrow-writes-in-duckdb)). So the chunk can be small.
 
-> [!failure] Problem: a wide table didn't fit before writing anything
+> [!problem] a wide table didn't fit before writing anything
 > Our Salesforce reader collected big chunks of rows before handing them to the loader. For `Opportunity`, with hundreds of columns, one chunk of dicts was already too much for a 4 GB task.
 
-> [!success] Fix: smaller chunks
+> [!fix] smaller chunks
 > Salesforce serves 2000 rows per call whatever chunk you ask for, so a bigger chunk is not faster: it only keeps more dicts in Python. With chunks of 10k rows, `Opportunity` fits. When the loader streams, use the smallest chunk that doesn't add calls.
 
 ### Look at the whole memory curve

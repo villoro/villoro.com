@@ -170,9 +170,9 @@ Three top-level layouts; every page picks one:
 
 Listed in `astro.config.mjs` under `AutoImport.imports` — available in any `.mdx` without import:
 
-`Accordion`, `Button`, `FancyLink`, `FileName`, `Notice`, `TerminalOutput`
+`Accordion`, `Button`, `FancyLink`, `FileName`, `Notice`, `ProblemFix`, `TerminalOutput`
 
-`Notice` is what `remark-callouts` emits for `> [!TYPE]` blocks, so it is used by almost every post even though no post writes `<Notice>`. `Accordion` is a native `<details>`/`<summary>` (no JS, no `client:` directive); styles in `components.css`.
+`Notice` is what `remark-callouts` emits for `> [!TYPE]` blocks, so it is used by almost every post even though no post writes `<Notice>`. `ProblemFix` is the same for `> [!problem]` + `> [!fix]` pairs. `Accordion` is a native `<details>`/`<summary>` (no JS, no `client:` directive); styles in `components.css`.
 
 Source files are `src/layouts/shortcodes/*.astro`. To add a new shortcode: drop a `.astro` in that folder and add `"@/shortcodes/Name.astro"` (explicit extension) to the `AutoImport` list. Don't use `client:*` directives in MDX.
 
@@ -191,6 +191,22 @@ Defined in `src/plugins/remark-callouts.mjs`. Usable in markdown without shortco
 ```
 
 Types: `abstract` (alias `summary`), `tip` (`hint`), `success` (`check`), `question` (`help`), `warning` (`caution`), `failure` (`fail`), `danger` (`error`), `quote` (`cite`), `note`, `info`, `important`.
+
+### Problem and fix pairs
+
+A problem and its solution go in one card (`ProblemFix.astro`), not in a red callout followed by a green one:
+
+```markdown
+> [!problem] the copy could be emptied
+> If the main disk didn't mount, its folder is still there, but empty.
+
+> [!fix] check that both disks are mounted
+> The script stops if any of the two disks isn't mounted.
+```
+
+- The card writes the "Problem:" and "Fix:" labels, so don't repeat them in the title.
+- They are joined only when the `[!fix]` comes right after the `[!problem]`. With a paragraph or a diagram in between, each one gets its own card.
+- `[!failure]` and `[!success]` are still the callouts for a bad or a good result on its own.
 
 ## Content collections
 
@@ -268,7 +284,7 @@ Class-based: `.dark` on `<html>`, set by `ThemeSwitcher.astro` (a choice differe
 
 ### Where prose styles live
 
-`src/styles/prose.css`, imported by `ArticleLayout.astro`. Code blocks use Shiki's default theme (github-dark tokens; there is no `shikiConfig`) on the `#272822` background set there. That's where inline code, code blocks, h2-h5 numbered counters, blockquotes, tables, links, and the TerminalOutput/FileName/Notice shortcodes are styled. The `.al-body .article-content` selector scopes them to the article body.
+`src/styles/prose.css`, imported by `ArticleLayout.astro`. Code blocks use Shiki's default theme (github-dark tokens; there is no `shikiConfig`) on the `#272822` background set there. That's where inline code, code blocks, h2-h5 numbered counters, blockquotes, tables, links, and the TerminalOutput/FileName/Notice/ProblemFix shortcodes are styled. The `.al-body .article-content` selector scopes them to the article body.
 
 ### Heading numbering
 
@@ -321,7 +337,7 @@ Every new branch is `<type>/<short-name>`. There are no other types: if none fit
 | Type | Use it for | Example |
 | --- | --- | --- |
 | `post/` | Writing or changing a post. A new post is merged with `draft: true`, so it isn't on the live site | `post/nas-as-code` |
-| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Use the slug of the post | `deploy/nas-as-code` |
+| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Only when Villoro asks for it. Use the slug of the post | `deploy/nas-as-code` |
 | `feat/` | Something new in the site: a component, a page, a shortcode | `feat/copy-button` |
 | `fix/` | A bug | `fix/mobile-overflow` |
 | `docs/` | Only documentation: `AGENTS.md`, `README.md`, `IMPROVEMENTS.md`, `POST_IDEAS.md` | `docs/release-checklist` |
@@ -355,6 +371,8 @@ A post reaches the live site in **two PRs**:
 
 1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`. Open it as a **ready PR**: merging it publishes nothing.
 2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
+
+**Only create the `deploy/` branch when Villoro asks for it.** Merged posts can stay in `main` as drafts with no release date.
 
 The checklist for the `deploy/` branch:
 
