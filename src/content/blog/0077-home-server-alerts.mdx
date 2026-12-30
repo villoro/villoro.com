@@ -158,22 +158,22 @@ Each problem adds a line to the list, and an empty list is a good result. When s
 
 ### The VPN container
 
-> [!failure] Problem: an e-mail about something I can't fix
+> [!problem] an e-mail about something I can't fix
 > The healthcheck of the VPN container fails when the servers of the provider have problems. I got the e-mail, and there was nothing I could do.
 
 ![A problem that fixes itself](../../images/posts/2026/0077-alerts-grace-container.svg)
 
-> [!success] Fix: wait before sending the alert
+> [!fix] wait before sending the alert
 > An unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
 
 The price is that if the VPN really breaks, I will know it three hours later. For that container it doesn't matter.
 
 ### The hard drives
 
-> [!failure] Problem: my check kept the disks awake
+> [!problem] my check kept the disks awake
 > The health script read the SMART data of the hard drives every 15 minutes. That kept them awake all day, and I want them asleep.
 
-> [!success] Fix: check them only at some hours
+> [!fix] check them only at some hours
 > Now it only reads them in the hours when they are already working. A check can also cause problems, so think about what it uses.
 
 ### Planned shutdowns
