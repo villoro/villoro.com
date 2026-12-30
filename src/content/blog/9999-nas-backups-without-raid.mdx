@@ -175,7 +175,7 @@ restic forget --prune \
 > [!failure] Problem: copying the files of a running database
 > Postgres writes in many files at the same time. A copy takes some seconds, so the first file and the last one are from different moments. It <FancyLink linkText="can give you a copy that doesn't open" url="https://www.postgresql.org/docs/17/backup-file.html"/>, and you only find out when you need it.
 
-> [!success] Fix: use `pg_dump`
+> [!success] Fix: make a dump of each database
 > Before restic, a script makes a dump of each database. The dumps go in the backup, and the original files are excluded.
 
 ```bash
@@ -187,7 +187,7 @@ docker exec postgres pg_dumpall -U postgres --globals-only > globals-2026-12-25.
 
 All my apps share one Postgres, so this is one loop. If each app had its own database server, it would be eight.
 
-{/* TODO Villoro: link to the architecture post here once it is published (the "One Postgres for everybody" section). */}
+{/* TODO Villoro: link to the architecture post here once it is published (the "Sharing one Postgres" section). */}
 
 ## Testing the restore
 
