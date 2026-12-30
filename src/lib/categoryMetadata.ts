@@ -31,11 +31,11 @@ export const categoryMetadata = {
     description:
       "Version control with Git: branching workflows, setup, and fixing a repository's history.",
   },
-  hardware: {
-    name: "🖥️ Hardware",
+  homelab: {
+    name: "🏠 Homelab",
     color: "#14b8a6",
     description:
-      "Hardware and self-hosting at home: setting up, tuning and maintaining machines and storage.",
+      "Running a server at home: setting up a NAS, hosting your own apps, and taking care of the disks, the backups and the alerts.",
   },
   others: {
     name: "📦 Others",
