@@ -59,7 +59,7 @@ So in my NAS the split is:
 
 ## Grouping the jobs that need the disks
 
-Some jobs need the hard drives: the backup, the library scan of Plex, looking for subtitles. They don't need to run at a specific time, so I put them together in two windows when nobody minds the noise:
+Some jobs need the hard drives: the backup, the library scan of Plex, looking for subtitles. They don't need to run at a specific time, so I put them together in two windows, at the hours when the noise annoys me the least:
 
 | Time | Job | Disks |
 | :--- | :--- | :--- |
@@ -69,7 +69,7 @@ Some jobs need the hard drives: the backup, the library scan of Plex, looking fo
 | 10:10 to 11:45 | The apps that manage the library and the subtitles | Media |
 | 16:10 to 17:45 | The same apps again | Media |
 
-I chose 10:00 and not 4:00 because at night the house is silent, and I would hear the disks when they start.
+At those hours I'm sure that I will be awake, and working or doing things, not relaxing. I didn't choose the night, because the house is silent and I would hear the disks when they start.
 
 > [!warning] Timers that run when the server starts
 > A <FancyLink linkText="systemd timer" url="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html" company="systemd"/> with `Persistent=true` runs when the server starts, if it missed its hour. It's right for a backup, but for the other jobs it means disks spinning at a random time. Of the jobs that need the hard drives, only the backup has it.
@@ -276,7 +276,7 @@ Looking for the right settings of each app wasn't enough, so now I control when 
 
 > [!tip] The order that I would follow
 > 1. Move everything that runs 24/7 to an SSD.
-> 2. Put the jobs that need the disks together, at an hour when noise is fine.
+> 2. Put the jobs that need the disks together, at the hours when the noise annoys you the least.
 > 3. Log who wakes the disks, and check your own scripts first.
 > 4. Only for the apps that are still there, give them an empty folder and mount the disk in the window.
 
