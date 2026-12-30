@@ -58,9 +58,9 @@ What I like the most is that **it is just Debian**. If one day I don't want it, 
 vnas/
 ├── README.md            # what it is, and a table with every decision
 ├── AGENTS.md            # rules for AI agents
-├── bootstrap.sh         # prepares the host: runs scripts/NN-*.sh in order
+├── bootstrap.sh         # prepares the NAS: runs the numbered steps in order
 ├── docs/                # decisions and how-tos
-├── scripts/             # host steps, deploy, backups
+├── scripts/             # the numbered steps, deploy.sh, backups
 ├── systemd/             # services and timers of the host
 └── stacks/              # one folder per docker compose stack
     └── paperless/
@@ -70,14 +70,17 @@ vnas/
         └── README.md          # optional
 ```
 
-There are two parts, and they work in a different way:
+The setup has two parts, and each one has its own script:
+
+* **The host** is the NAS itself: the system, the disks, the users, Docker and the backups. `bootstrap.sh` prepares it. It starts with a fresh OpenMediaVault, and ends with a NAS that is ready for the apps.
+* **The stacks** are the apps, like Paperless or Plex. Each stack is a folder with a Docker Compose file. `deploy.sh` starts one of them, or updates it if it's already running.
 
 | | The host | The stacks |
 | :--- | :--- | :--- |
-| What | Disks, users, Docker, backups, timers | The apps, in containers |
-| How many | 15 steps | 14 folders, 12 of them with containers |
-| Changes | Rarely | Often |
-| Command | `bootstrap.sh --only 60` | `deploy.sh paperless` |
+| Script | `bootstrap.sh` | `deploy.sh` |
+| Divided into | 15 numbered steps | 12 stacks, one folder each |
+| When I run it | When I change something in the system: rarely | When I change an app: often |
+| Example | `bootstrap.sh --only 60` runs only step 60, the backups | `deploy.sh paperless` updates only Paperless |
 
 ## The host: small steps you can run again
 
