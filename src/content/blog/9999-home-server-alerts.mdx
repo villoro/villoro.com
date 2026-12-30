@@ -20,7 +20,7 @@ My home server runs a backup every morning. The easy way to monitor it is to sen
 In all those cases you get the same as when everything is fine: nothing.
 
 > [!abstract]
-> A server can report all its problems, except the worst one. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.** The rest of the work is to remove the alerts that don't need an action, because those are the ones that teach you to ignore the others.
+> A server can report all its problems, except the worst one. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.** The rest of the work is to remove the alerts that don't need an action.
 
 This is called a <FancyLink linkText="dead man's switch" url="https://en.wikipedia.org/wiki/Dead_man%27s_switch" dark="true"/>, like the one in trains, that stops them if the driver releases the handle.
 
@@ -34,10 +34,7 @@ This is called a <FancyLink linkText="dead man's switch" url="https://en.wikiped
 curl -fsS -m 10 --retry 5 https://hc-ping.com/your-uuid
 ```
 
-It's open source, and the <FancyLink linkText="free plan" url="https://healthchecks.io/pricing/"/> has 20 checks.
-
-> [!warning] Don't host it on the same server
-> You can host it yourself, but not on the server that you want to monitor. When that one dies, the alerts die with it.
+The <FancyLink linkText="free plan" url="https://healthchecks.io/pricing/"/> has 20 checks, and I use 9.
 
 These are four possible days of my offsite backup:
 
@@ -45,7 +42,29 @@ These are four possible days of my offsite backup:
 
 The first two would also work with a normal e-mail. **The last two are the reason to use this.** A job that hangs doesn't fail, and a job that never starts doesn't run any code that could alert you.
 
+### Why I don't host it myself
+
+Healthchecks is open source, so <FancyLink linkText="you can host it yourself" url="https://healthchecks.io/docs/self_hosted/"/>. There are also alternatives, like <FancyLink linkText="Uptime Kuma" url="https://github.com/louislam/uptime-kuma" dark="true"/>, that can wait for a message in the same way.
+
+The problem is that **my own copy can also go down, and then I would get no alerts.** I wouldn't notice it, because a day without e-mails looks like a good day.
+
+| Where it runs | When I would get no alerts |
+| :--- | :--- |
+| The same NAS | When the NAS is off, which is the case I care about the most |
+| Another computer at home | In a power cut, without internet, or if that computer stops |
+| A small server in the cloud | If that server stops. It's also one more server to update and to monitor |
+| Healthchecks.io | If their service is down |
+
+All of them can fail, but I think my copy would fail more often than their website. Keeping it running is their job, and they have several servers for it. Mine would be one more container, and nobody would be watching it.
+
+They aren't perfect either. <FancyLink linkText="Their own page" url="https://healthchecks.io/about/"/> says that one person runs the service, and that it could be down for hours or even days. For a home server I accept it.
+
+> [!tip] When it makes sense to host it
+> If you have two servers in different places, each one can watch the other. It's also a good option if your logs can't leave your network, because my jobs send the end of their log to Healthchecks.io.
+
 ### My checks
+
+These are the main ones. The other five are for smaller jobs, and they work in the same way.
 
 | Check | When | Fails if |
 | :--- | :--- | :--- |
@@ -53,8 +72,6 @@ The first two would also work with a normal e-mail. **The last two are the reaso
 | UPS | On each event, and every 15 min | There is a power cut, or the battery is low |
 | Offsite backup | 09:30 | It fails, or hasn't finished by 12:30 |
 | Daily copy | 10:00 | It fails, or hasn't finished by 16:00 |
-| Data pipeline | Every hour | A flow fails, or 30 min of delay |
-| 4 small jobs | Once or twice a day | They fail or don't finish |
 
 > [!tip] How long should the grace time be?
 > Longer than the worst normal day, not than the usual one. My daily copy takes less than a minute on most days, but it needed more than 4 hours on the day with the most new files. With 6 hours, I haven't had a false alarm.
@@ -102,6 +119,7 @@ run() {   # run <check> -- <command...>
     local url out rc
     url="$(url_for "$1")"; shift 2        # each check has its own URL
     out="$(mktemp)"
+    # the start message: without it, a job that hangs looks like one that never started
     curl -fsS -m 10 --retry 5 -o /dev/null "$url/start"
     "$@" > "$out" 2>&1
     rc=$?
@@ -113,11 +131,7 @@ run() {   # run <check> -- <command...>
 }
 ```
 
-| Call | What it gives |
-| :--- | :--- |
-| `/start` | Healthchecks measures how long the job takes, and knows when it hangs |
-| `/$rc` | The <FancyLink linkText="exit code" url="https://healthchecks.io/docs/signaling_failures/"/>: 0 is good, anything else is a failure |
-| `--data-binary` | The last 100 lines of the log. I can see what happened without connecting to the server |
+The last call sends the <FancyLink linkText="exit code" url="https://healthchecks.io/docs/signaling_failures/"/> (0 is good, anything else is a failure) and the last 100 lines of the log. So the e-mail already says what happened, and I don't need to connect to the server.
 
 > [!important] The alert must not break the job
 > The script doesn't use `set -e`. If the call to Healthchecks fails, the backup continues. A problem with the alerts is not a reason to have no backup.
@@ -135,46 +149,10 @@ Not everything is a job. A disk can be almost full with all the backups working.
 | Every container is running, and not unhealthy for a long time | `docker inspect` |
 | The UPS answers | <FancyLink linkText="NUT" url="https://networkupstools.org/"/> |
 
-One check with a list is better than 20 checks. When something big fails, I get one e-mail and not ten. It also has a `--dry-run`, that prints the report without sending anything.
+Each problem adds a line to the list, and an empty list is a good result. When something big fails, I get one e-mail and not ten. The script also has a `--dry-run`, that prints the report without sending anything.
 
 > [!tip] Don't write the list of containers
 > The script asks Docker for all of them. When I add a new app, it's monitored from the first day. A list written by hand is right only until the next app.
-
-<Accordion title="The shape of the health script">
-
-Each check adds a line to a list. At the end, an empty list is a good result.
-
-```bash
-#!/usr/bin/env bash
-set -uo pipefail                          # no -e: one check that fails must not hide the rest
-problems=()
-
-for path in / /srv/ssd; do
-    used="$(df --output=pcent "$path" | tail -1 | tr -dc 0-9)"
-    (( used < 85 )) || problems+=("$path is at ${used}%")
-done
-
-for unit in docker tailscaled smbd ssh; do
-    systemctl is-active -q "$unit" || problems+=("service $unit is not running")
-done
-
-while read -r name state restart code; do
-    # a container that runs once, like an init, is fine if it ended well
-    [[ "$state" == exited && "$restart" == no && "$code" == 0 ]] && continue
-    [[ "$state" == running ]] || problems+=("container $name is $state")
-done < <(docker ps -aq | xargs -r docker inspect -f \
-    '{{.Name}} {{.State.Status}} {{.HostConfig.RestartPolicy.Name}} {{.State.ExitCode}}')
-
-if (( ${#problems[@]} )); then
-    printf '%s\n' "${problems[@]}"
-    exit 1
-fi
-echo "all good"
-```
-
-If it runs with the same wrapper as the jobs, the list of problems is sent with the result.
-
-</Accordion>
 
 ## The false alarms
 
@@ -183,14 +161,14 @@ Creating alerts is easy. **The hard part is to keep reading them after a month.*
 ### A container that heals itself
 
 > [!failure] Problem: an e-mail about something I can't fix
-> The healthcheck of the VPN container fails when the servers of the provider have problems. On December 23 it happened from 14:27 to 16:10. I got the e-mail, and there was nothing I could do.
+> The healthcheck of the VPN container fails when the servers of the provider have problems. I got the e-mail, and there was nothing I could do.
 
 ![A problem that fixes itself](../../images/posts/2026/9999-alerts-grace-container.svg)
 
 > [!success] Fix: give it time
 > An unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
 
-It has a price: if the VPN really breaks, I will know it about three hours later. For that container it doesn't matter. For all the others, 30 minutes is my limit.
+The price is that if the VPN really breaks, I will know it three hours later. For that container it doesn't matter.
 
 ### The check that caused a problem
 
@@ -211,12 +189,11 @@ If I turn the NAS off on purpose, I get an alert. I could automate a pause, but 
 Healthchecks sends an e-mail when a check goes down, and another one when it comes back. It can also send reminders, but I haven't enabled them, and I don't have a daily "all is fine".
 
 > [!question] Wouldn't a daily summary be safer?
-> I don't think so. An e-mail that is always the same is an e-mail that you stop reading. And then you don't notice the day it doesn't come, which was the only useful one. Noticing silence is the work of a machine.
+> I don't think so. An e-mail that is always the same is an e-mail that you stop reading. Then you don't notice the day it doesn't come, which was the only useful one.
 
 ## What it doesn't cover
 
 * **A job that ends well and does nothing.** A backup of an empty folder returns 0. For this I have a restore test, and the backup refuses to run if a disk isn't mounted.
-* **Healthchecks.io itself.** If it's down, I'm blind. For a home server I accept it.
 * **The e-mail.** If it goes to spam, it's the same as no alert. Test it once: stop a job on purpose and wait.
 * **History and charts.** For that I use <FancyLink linkText="Beszel" url="https://beszel.dev/"/>, but only to look at it when I already know there is a problem.
 
