@@ -11,8 +11,6 @@ tags: [NAS, Docker, Git, Automation]
 draft: true
 ---
 
-<script type="module" src="/js/posts/9999-nas-as-code.js"></script>
-
 {/* Author notes. Sources: vnas README, docs/history.md, docs/os.md, bootstrap.sh, scripts/deploy.sh, ci.yml, git log and GitHub (counts from 2026-12-25). */}
 
 > [!info] Two years later
@@ -208,29 +206,14 @@ I prefer this to a tool that updates the containers by itself. When something st
 
 ## Decisions are also in the repo
 
-There are more lines of documentation than of bash: 2,861 of Markdown and 2,055 of scripts. Most of it explains **why**: what I chose, what I discarded and what I accepted in exchange.
-
-This is an example of one of those decisions, shortened:
+The scripts say what the NAS does, but not **why**. So the repo also has a `docs/` folder with what I chose, what I discarded and what I accepted in exchange. This is one of those decisions, shortened:
 
 > [!quote] docs/postgres.md
 > **Decision:** one small Postgres holds the databases of the apps that need one. **Why:** one thing to back up, less memory, and SQLite grew to 9.4 GB. **Accepted:** if it's down, the apps that use it are down, and they all share the same major version.
 
 It's useful for me in six months, and it's even more useful for AI agents. Most of this repo was written with them. An agent that starts a new session knows nothing about my NAS. **If the reason isn't written, it will propose again the thing I already tried.**
 
-<canvas id="prs-per-day" style="width:100%;height:320px;" role="img" aria-label="Merged pull requests per day in December 2026: 5 on the 13th, none from the 14th to the 17th, then 19, 32, 17, 11, 17, 7, 25 and 9 from the 18th to the 25th">Merged pull requests per day: 5 on the first day, and between 7 and 32 per day from December 18 to 25.</canvas>
-
-These are 142 merged pull requests in 13 days, and in 4 of those days there were none. Agents wrote most of the changes, and the pull requests are how I follow them.
-
-{/* TODO Villoro: 142 merged PRs between 2026-12-13 and 2026-12-25, 4 or 5 of them from Dependabot. OK to publish it, and to say that most were written with agents? */}
-
-The rules for agents are short. These are the ones that matter more:
-
-* Never commit a password without encryption, and never print one.
-* Never open anything to the internet.
-* Don't wake the hard drives outside their hours.
-* Don't run anything on the real NAS unless I ask for it.
-
-I wrote more about this in <FancyLink linkText="A Multi-Agent Setup That Learns" url="https://villoro.com/blog/multi-agent-setup/" dark="true"/>.
+I wrote more about working with agents in <FancyLink linkText="A Multi-Agent Setup That Learns" url="https://villoro.com/blog/multi-agent-setup/" dark="true"/>.
 
 ## What is still manual
 
@@ -278,5 +261,4 @@ All the counts are from 2026-12-25, the 13th day of the project.
 | Lines of Python | 1,850 |
 | Lines of YAML | 867 |
 | Stacks with containers | 12 |
-| Merged pull requests | 142 |
 | Time of CI, last 30 runs | 9 to 19 s |
