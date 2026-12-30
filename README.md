@@ -13,7 +13,7 @@ A static site built with [Astro](https://astro.build/) 7. The posts are MDX file
 
 ## Run the site
 
-It needs Node 22 (`.nvmrc` is provided, so `nvm use` picks it).
+It needs Node 24 (`.nvmrc` is provided, so `nvm use` picks it).
 
 ```bash
 npm install
