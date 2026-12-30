@@ -11,14 +11,14 @@ tags: [NAS, Monitoring, Linux, Automation]
 draft: false
 ---
 
-## Motivation
+## Silence is not good news
 
-My home server runs a backup every morning. The easy way to monitor it is to send an e-mail when it fails, but it has a problem: **if the server is off, there is no e-mail.** The same happens if the internet is down, or if somebody disables the timer and forgets it.
+My home server runs a backup every morning. The easy way to monitor it is to send an e-mail when it fails, and it has a big hole: **if the server is off, there is no e-mail.** The same happens if the internet is down, or if somebody disables the timer and forgets it.
 
-In all those cases I would get no e-mail, the same as when everything is fine.
+In all those cases you get the same as when everything is fine: nothing.
 
 > [!abstract]
-> A server can report most of its problems, but it can't tell you that it's off. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.** The rest of the work is to remove the alerts that don't need an action.
+> A server can report all its problems, except the worst one. For that you need **somebody outside who expects a message, and complains when it doesn't arrive.** The rest of the work is to remove the alerts that don't need an action.
 
 This is called a <FancyLink linkText="dead man's switch" url="https://en.wikipedia.org/wiki/Dead_man%27s_switch" dark="true"/>, like the one in trains, that stops them if the driver releases the handle.
 
@@ -100,7 +100,7 @@ A check with `timeout` expects a message every N seconds. One with `schedule` us
 
 </Accordion>
 
-## Monitoring the jobs
+## One wrapper for every job
 
 I didn't want to add `curl` calls to each script. So there is one wrapper, and the <FancyLink linkText="systemd" url="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" company="systemd"/> services run their command through it:
 
@@ -132,9 +132,9 @@ run() {   # run <check> -- <command...>
 The last call sends the <FancyLink linkText="exit code" url="https://healthchecks.io/docs/signaling_failures/"/> (0 is good, anything else is a failure) and the last 100 lines of the log. So the e-mail already says what happened, and I don't need to connect to the server.
 
 > [!important] The alert must not break the job
-> The script doesn't use `set -e`. If the call to Healthchecks fails, the backup continues. I prefer a backup without alerts to no backup.
+> The script doesn't use `set -e`. If the call to Healthchecks fails, the backup continues. A problem with the alerts is not a reason to have no backup.
 
-## Monitoring the server
+## One script for the health of the server
 
 Not everything is a job. A disk can be almost full with all the backups working. So every 15 minutes a script looks at the whole server and sends **one** result, with the list of problems:
 
@@ -149,45 +149,45 @@ Not everything is a job. A disk can be almost full with all the backups working.
 
 Each problem adds a line to the list, and an empty list is a good result. When something big fails, I get one e-mail and not ten. The script also has a `--dry-run`, that prints the report without sending anything.
 
-> [!tip] Get the list of containers from Docker
-> The script asks Docker for all of them. When I add a new app, it's monitored from the first day. With a list written by hand, I would have to update it for every new app.
+> [!tip] Don't write the list of containers
+> The script asks Docker for all of them. When I add a new app, it's monitored from the first day. A list written by hand is right only until the next app.
 
 ## The false alarms
 
-**If you get many alerts that don't need an action, you stop reading them.** These are the ones I had to fix in the first days.
+Creating alerts is easy. **The hard part is to keep reading them after a month.** Each e-mail that doesn't need an action makes you trust the next one less. These are the ones I had to fix in the first days.
 
-### The VPN container
+### A container that heals itself
 
 > [!failure] Problem: an e-mail about something I can't fix
 > The healthcheck of the VPN container fails when the servers of the provider have problems. I got the e-mail, and there was nothing I could do.
 
 ![A problem that fixes itself](../../images/posts/2026/0077-alerts-grace-container.svg)
 
-> [!success] Fix: wait before sending the alert
+> [!success] Fix: give it time
 > An unhealthy container only counts after **30 minutes**, and that one after **3 hours**. A container that is stopped still counts at once, because that doesn't fix itself.
 
 The price is that if the VPN really breaks, I will know it three hours later. For that container it doesn't matter.
 
-### The hard drives
+### The check that caused a problem
 
 > [!failure] Problem: my check kept the disks awake
 > The health script read the SMART data of the hard drives every 15 minutes. That kept them awake all day, and I want them asleep.
 
-> [!success] Fix: check them only at some hours
-> Now it only reads them in the hours when they are already working. A check can also cause problems, so think about what it uses.
+> [!success] Fix: check when it's free
+> Now it only reads them in the hours when they are already working. **A check isn't free**: think about what it touches.
 
-### Planned shutdowns
+### The planned shutdown
 
 If I turn the NAS off on purpose, I get an alert. I could automate a pause, but I accept that e-mail. It's also a small test that the alerts work.
 
-## When I get an e-mail
+## Only when something changes
 
 Healthchecks sends an e-mail when a check goes down, and another one when it comes back. It can also send reminders, but I haven't enabled them, and I don't have a daily "all is fine".
 
 > [!question] Wouldn't a daily summary be safer?
 > I don't think so. An e-mail that is always the same is an e-mail that you stop reading. Then you don't notice the day it doesn't come, which was the only useful one.
 
-## Limitations
+## What it doesn't cover
 
 * **A job that ends well and does nothing.** A backup of an empty folder returns 0. For this I have a restore test, and the backup refuses to run if a disk isn't mounted.
 * **The e-mail.** If it goes to spam, it's the same as no alert. Test it once: stop a job on purpose and wait.
@@ -197,7 +197,7 @@ If you work with data pipelines, this is the same idea as in <FancyLink linkText
 
 ## Conclusion
 
-The tools here are small: a free service, a wrapper of a few lines and a script with a list. Before adding an alert, I think about **what I will do when I get the e-mail**. If the answer is "nothing", I don't need that alert.
+The tools here are small: a free service, a wrapper of a few lines and a script with a list. What makes the difference is the question behind each alert: **if I get this e-mail, what will I do?** If the answer is "nothing", the alert is wrong.
 
 > [!tip] Start with one
 > Take the job that would hurt the most if it stopped, which is probably your backup. Create one check and add one `curl` at the end of the script. That already covers the worst case.
