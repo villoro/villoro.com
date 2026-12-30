@@ -306,6 +306,15 @@ test("the search index covers every post and holds plain text", () => {
   expectNone(offenders);
 });
 
+test("every half of a problem/fix card has a title", () => {
+  const offenders = postPages.flatMap((page) =>
+    [...page.body.matchAll(/<p class="problem-fix__title">(.*?)<\/p>/gs)]
+      .filter(([, title]) => !title.replace(/<span class="problem-fix__label">.*?<\/span>/s, "").trim())
+      .map(() => page.file),
+  );
+  assert.deepEqual(offenders, []);
+});
+
 test("every table in a post can take keyboard focus, so it can be scrolled", () => {
   // Tables are their own scroll container (prose.css); without a tabindex
   // they can't be scrolled with the keyboard (axe: scrollable-region-focusable).

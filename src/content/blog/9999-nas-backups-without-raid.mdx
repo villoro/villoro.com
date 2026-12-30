@@ -95,10 +95,10 @@ The first line is important. Without it, the next copy would start with the same
 
 ### When a disk isn't mounted
 
-> [!failure] Problem: the copy could be emptied
+> [!problem] the copy could be emptied
 > If the main disk didn't mount, its folder is still there, but empty. A script with `--delete` would then make the copy "the same as the original": it would empty it.
 
-> [!success] Fix: check that both disks are mounted
+> [!fix] check that both disks are mounted
 > The script stops if any of the two disks isn't mounted. And the systemd service has `RequiresMountsFor=` with the paths of both.
 >
 > ```bash
@@ -107,10 +107,10 @@ The first line is important. Without it, the next copy would start with the same
 > done
 > ```
 
-> [!failure] Problem: the apps can fill the system disk
+> [!problem] the apps can fill the system disk
 > If a disk isn't mounted, the apps write in its empty folder, which is in the system disk.
 
-> [!success] Fix: make the empty folder read-only
+> [!fix] make the empty folder read-only
 > `chattr +i` on the empty folder, before mounting the disk on it. Without the disk nobody can write there, not even root. With the disk mounted, it changes nothing.
 
 ## The data on the SSD
@@ -172,10 +172,10 @@ restic forget --prune \
 
 ### Backing up the databases
 
-> [!failure] Problem: copying the files of a running database
+> [!problem] copying the files of a running database
 > Postgres writes in many files at the same time. A copy takes some seconds, so the first file and the last one are from different moments. It <FancyLink linkText="can give you a copy that doesn't open" url="https://www.postgresql.org/docs/17/backup-file.html"/>, and you only find out when you need it.
 
-> [!success] Fix: make a dump of each database
+> [!fix] make a dump of each database
 > Before restic, a script makes a dump of each database. The dumps go in the backup, and the original files are excluded.
 
 ```bash

@@ -170,9 +170,9 @@ Three top-level layouts; every page picks one:
 
 Listed in `astro.config.mjs` under `AutoImport.imports` — available in any `.mdx` without import:
 
-`Accordion`, `Button`, `FancyLink`, `FileName`, `Notice`, `TerminalOutput`
+`Accordion`, `Button`, `FancyLink`, `FileName`, `Notice`, `ProblemFix`, `TerminalOutput`
 
-`Notice` is what `remark-callouts` emits for `> [!TYPE]` blocks, so it is used by almost every post even though no post writes `<Notice>`. `Accordion` is a native `<details>`/`<summary>` (no JS, no `client:` directive); styles in `components.css`.
+`Notice` is what `remark-callouts` emits for `> [!TYPE]` blocks, so it is used by almost every post even though no post writes `<Notice>`. `ProblemFix` is the same for `> [!problem]` + `> [!fix]` pairs. `Accordion` is a native `<details>`/`<summary>` (no JS, no `client:` directive); styles in `components.css`.
 
 Source files are `src/layouts/shortcodes/*.astro`. To add a new shortcode: drop a `.astro` in that folder and add `"@/shortcodes/Name.astro"` (explicit extension) to the `AutoImport` list. Don't use `client:*` directives in MDX.
 
@@ -191,6 +191,24 @@ Defined in `src/plugins/remark-callouts.mjs`. Usable in markdown without shortco
 ```
 
 Types: `abstract` (alias `summary`), `tip` (`hint`), `success` (`check`), `question` (`help`), `warning` (`caution`), `failure` (`fail`), `danger` (`error`), `quote` (`cite`), `note`, `info`, `important`.
+
+**Callout titles are plain text.** With inline code or a link in the title, the title is cut there and the rest moves to the body.
+
+### Problem and fix pairs
+
+A problem and its solution go in one card (`ProblemFix.astro`), not in a red callout followed by a green one:
+
+```markdown
+> [!problem] the copy could be emptied
+> If the main disk didn't mount, its folder is still there, but empty.
+
+> [!fix] check that both disks are mounted
+> The script stops if any of the two disks isn't mounted.
+```
+
+- The card writes the "Problem:" and "Fix:" labels, so don't repeat them in the title.
+- They are joined only when the `[!fix]` comes right after the `[!problem]`. With a paragraph or a diagram in between, each one gets its own card.
+- `[!failure]` and `[!success]` are still the callouts for a bad or a good result on its own.
 
 ## Content collections
 
@@ -268,7 +286,7 @@ Class-based: `.dark` on `<html>`, set by `ThemeSwitcher.astro` (a choice differe
 
 ### Where prose styles live
 
-`src/styles/prose.css`, imported by `ArticleLayout.astro`. Code blocks use Shiki's default theme (github-dark tokens; there is no `shikiConfig`) on the `#272822` background set there. That's where inline code, code blocks, h2-h5 numbered counters, blockquotes, tables, links, and the TerminalOutput/FileName/Notice shortcodes are styled. The `.al-body .article-content` selector scopes them to the article body.
+`src/styles/prose.css`, imported by `ArticleLayout.astro`. Code blocks use Shiki's default theme (github-dark tokens; there is no `shikiConfig`) on the `#272822` background set there. That's where inline code, code blocks, h2-h5 numbered counters, blockquotes, tables, links, and the TerminalOutput/FileName/Notice/ProblemFix shortcodes are styled. The `.al-body .article-content` selector scopes them to the article body.
 
 ### Heading numbering
 
@@ -308,6 +326,7 @@ ArticleLayout uses CSS counters: H2 → "1.", H3 → "1.1", H4 → "1.1.1", H5 �
 - **Name branches `<type>/<short-name>`**, in lowercase with hyphens. Pick the type from the table in "Branch names" below; a branch without one is wrong.
 - **Incremental commits, like a developer.** Don't squash a whole task into one commit. Commit each logical step as you complete it (e.g. "move the files" → commit, "add the resolver" → commit, "fix the consumers" → commit, "update docs + version bump" → commit). Each commit message explains the why, not just the what.
 - **Bump the version** (`package.json` + `package-lock.json`, e.g. `npm version X.Y.Z --no-git-tag-version`) in every site-affecting PR — CI's `check_version` fails otherwise. Fold it into the final docs/cleanup commit.
+- **After a PR is merged, the other open ones need `main` and a new version.** Merge `origin/main`, keep its `package.json` and `package-lock.json`, and run `npm version patch --no-git-tag-version`. CI doesn't run on a PR with conflicts.
 - **Keep `IMPROVEMENTS.md` current.** When implementing an item from it, remove that item (and fix cross-references) in the same PR.
 - **Keep `POST_IDEAS.md` current.** It's the only list of ideas for posts that aren't written yet: don't create another file. Add new ideas there, and remove one as soon as its post is written, even as a draft.
 - **Run `npm run format` before committing** code in `src/` (CI checks it). Posts in `src/content/` are not formatted.
@@ -321,7 +340,7 @@ Every new branch is `<type>/<short-name>`. There are no other types: if none fit
 | Type | Use it for | Example |
 | --- | --- | --- |
 | `post/` | Writing or changing a post. A new post is merged with `draft: true`, so it isn't on the live site | `post/nas-as-code` |
-| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Use the slug of the post | `deploy/nas-as-code` |
+| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Only when Villoro asks for it. Use the slug of the post | `deploy/nas-as-code` |
 | `feat/` | Something new in the site: a component, a page, a shortcode | `feat/copy-button` |
 | `fix/` | A bug | `fix/mobile-overflow` |
 | `docs/` | Only documentation: `AGENTS.md`, `README.md`, `IMPROVEMENTS.md`, `POST_IDEAS.md` | `docs/release-checklist` |
@@ -339,6 +358,9 @@ Posts are co-written, not generated in one go:
 - **Commit what Villoro accepts, then continue.** Leave each change uncommitted until Villoro says it's good, so they can review it as a diff. When they accept it, commit that part (message prefixed `Draft:`) and only then move on to the next thing they asked for. Don't run ahead to the next section.
 - **Length:** most posts are ~300–500 lines of MDX. Keep the main body lean; push detail (per-case numbers, tables of measurements) to an appendix and give the main text a headline figure.
 - **Voice:** first person, direct, short paragraphs, **bold** for the key phrase, bullets over long prose. Match an existing post (e.g. `0068-be-nice-data.mdx`) rather than inventing a style. **Plain and explanatory, not literary:** no dramatic fragments ("It doesn't change. It disappears."), no punchline triplets ("It's cheap, it's fast, and it has one blind spot"), no paired contrasts ("For its users… For the lake…"), no "you will be asked"-style asides. Say what happens and why, in complete sentences.
+- **Headings name the topic**, they aren't slogans: "Backing up the databases" and not "Don't copy a database, dump it". The first one is usually "Motivation". The same goes for callout titles.
+- **Explain a name before using it.** If a table or an example uses a script, a command or a term of the project, say first what it is. In the post about the NAS repo, a table showed `bootstrap.sh` and `deploy.sh` before the text said what they do.
+- **Explain each thing once.** A table, a diagram and a code block that say the same are redundant: keep the clearest one. Code stays when the reader can copy it.
 - **No manual numbers in headings.** H2–H5 are auto-numbered (see "Heading numbering"), so `### 1. Attach` renders as "4.1 1. Attach". Write `### Attach`.
 - **Break up long text.** Use callouts (`[!abstract]` for the thesis, `[!tip]` for a striking number or aside), small tables, and SVG diagrams. Villoro likes diagrams: propose one whenever a concept has a shape (zones, flows, before/after).
 - **Link generously.** Earlier posts on the same topic (`<FancyLink url="https://villoro.com/blog/<slug>/" dark="true"/>`) and official docs for any tool, extension or connector mentioned.
@@ -355,6 +377,10 @@ A post reaches the live site in **two PRs**:
 
 1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`. Open it as a **ready PR**: merging it publishes nothing.
 2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
+
+**Only create the `deploy/` branch when Villoro asks for it.** Merged posts can stay in `main` as drafts with no release date.
+
+**Fixes to a merged post don't go in its `deploy/` PR**, which only has release changes. They go in a `post/` PR to `main`, and then `main` is merged into the `deploy/` branch. Fixes for several posts can share one PR.
 
 The checklist for the `deploy/` branch:
 
