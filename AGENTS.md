@@ -229,7 +229,7 @@ Currently 10 categories. Adding a new one:
 1. Add an entry: `{ name: "🎯 Display Name", color: "#hex", description: "…" }`. The description is the category page's meta description and the line under its heading: describe the topic as a whole, not a list of posts.
 2. Use that key in blog post frontmatter `category:` field
 
-The schema takes its allowed values from these keys (`categoryKeys`), so a typo in a post's `category:` fails the build. Existing keys: `AI`, `API`, `DE`, `cloud_devops`, `git`, `hardware`, `others`, `python`, `tools`, `web`.
+The schema takes its allowed values from these keys (`categoryKeys`), so a typo in a post's `category:` fails the build. Existing keys: `AI`, `API`, `DE`, `cloud_devops`, `git`, `homelab`, `others`, `python`, `tools`, `web`.
 
 ## Styling
 
