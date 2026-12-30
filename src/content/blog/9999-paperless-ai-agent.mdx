@@ -97,10 +97,10 @@ I had two kinds of rules, and I treat them in a different way.
 
 **The ones that can't fail are in the code.** The most important one is the date:
 
-> [!failure] Problem: a document has many dates
+> [!problem] a document has many dates
 > An invoice can show the date of the invoice, the date of the payment, the period and the date it was printed. If a file name starts with a date, **I wrote it**, and it's usually the day I paid. An agent that reads the document finds another date, and "fixes" mine.
 
-> [!success] Fix: the tool rejects other dates
+> [!fix] the tool rejects other dates
 > The tool reads the original file name. If it starts with a date, it refuses any other one, unless the change is marked as confirmed by me. The answer is an error that the agent can understand:
 >
 > ```text
