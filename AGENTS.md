@@ -23,7 +23,7 @@ Personal website/blog for Arnau Villoro (Data Engineer, Barcelona). Static Astro
 | Comments    | Giscus                                            |
 | Deploy      | Netlify (auto on push to `main`)                  |
 | PWA         | `@vite-pwa/astro` (service worker, manifest)      |
-| Node        | **22.x required** (`engines.node`, `.nvmrc`)      |
+| Node        | **24.x required** (`engines.node`, `.nvmrc`)      |
 
 ## Commands
 
@@ -305,6 +305,7 @@ ArticleLayout uses CSS counters: H2 → "1.", H3 → "1.1", H4 → "1.1.1", H5 �
 ## Workflow preferences (how Villoro wants agents to work)
 
 - **Branch from fresh `origin/main`.** Always `git fetch` first and base new branches on `origin/main` — never on local `main` (often stale) or another unmerged branch. PRs here squash-merge quickly, so re-check `origin/main` between tasks.
+- **Name branches `<type>/<short-name>`**, in lowercase with hyphens. Pick the type from the table in "Branch names" below; a branch without one is wrong.
 - **Incremental commits, like a developer.** Don't squash a whole task into one commit. Commit each logical step as you complete it (e.g. "move the files" → commit, "add the resolver" → commit, "fix the consumers" → commit, "update docs + version bump" → commit). Each commit message explains the why, not just the what.
 - **Bump the version** (`package.json` + `package-lock.json`, e.g. `npm version X.Y.Z --no-git-tag-version`) in every site-affecting PR — CI's `check_version` fails otherwise. Fold it into the final docs/cleanup commit.
 - **Keep `IMPROVEMENTS.md` current.** When implementing an item from it, remove that item (and fix cross-references) in the same PR.
@@ -312,6 +313,22 @@ ArticleLayout uses CSS counters: H2 → "1.", H3 → "1.1", H4 → "1.1.1", H5 �
 - **Run `npm run format` before committing** code in `src/` (CI checks it). Posts in `src/content/` are not formatted.
 - **Verify before opening a PR.** Build + typecheck + lint, and check the actual behavior in a browser against the built site (`npm run preview`), not just that the build passes.
 - **PRs:** push the branch and open the PR yourself with `gh pr create` (installed and logged in); don't hand Villoro a compare URL to click. The repo owner reviews/merges. `gh pr checks` / `gh run view --log-failed` show why CI failed.
+
+### Branch names
+
+Every new branch is `<type>/<short-name>`. There are no other types: if none fits, use `chore/`.
+
+| Type | Use it for | Example |
+| --- | --- | --- |
+| `post/` | Writing or changing a post. A new post is merged with `draft: true`, so it isn't on the live site | `post/nas-as-code` |
+| `deploy/` | Publishing a post that is already in `main` as a draft (see "Releasing a post"). Use the slug of the post | `deploy/nas-as-code` |
+| `feat/` | Something new in the site: a component, a page, a shortcode | `feat/copy-button` |
+| `fix/` | A bug | `fix/mobile-overflow` |
+| `docs/` | Only documentation: `AGENTS.md`, `README.md`, `IMPROVEMENTS.md`, `POST_IDEAS.md` | `docs/release-checklist` |
+| `deps/` | Updating dependencies by hand (Dependabot uses its own `dependabot/` branches) | `deps/update-all` |
+| `chore/` | The rest: CI, tooling, config, cleanups | `chore/warm-image-cache` |
+
+**Never rename a branch that has an open PR:** GitHub closes the PR. If Villoro asks for it anyway, open a new PR from the new branch and link it from the old one.
 
 ## Writing blog posts with Villoro
 
@@ -330,13 +347,18 @@ Posts are co-written, not generated in one go:
 - **When the free draft lacks punch, agree the thesis before the index.** A draft with good material but no single claim to defend reads flat. Propose two or three thesis options with the number that backs each, let Villoro pick, then agree the index, commit a skeleton (the headings, each with its intent as a `{/* */}` comment, no prose) and write it section by section. When Villoro says "commit, then fix", commit the version they reviewed first, so the fix shows as its own diff.
 - **Top callouts:** if the post continues an earlier one, say so in an `[!info]` callout before the first heading. The `[!abstract]` states the claim and what the post covers; keep the numbers for the results section instead of spoiling them up front.
 - **Independent review before the PR.** Have a different model (Codex, say) review the whole post against the code and the measurements it quotes, reporting findings without committing. It catches what the author can't: in `0075` it found a bug in our own benchmark (repeated ids) that had inflated a figure. Apply the findings Villoro agrees with as one uncommitted round.
-- **Previewing and releasing a draft:** a post with `draft: true` has a page at its normal URL (`/blog/<slug>/`) in `npm run dev` and in Netlify deploy/branch previews (`SHOW_DRAFTS`, `src/lib/drafts.ts`, true when Netlify's `CONTEXT` is `deploy-preview` or `branch-deploy`), so it can be checked live before it is published. That page is `noindex`, shows a "Draft — not published" banner under the hero, and exists nowhere else: not in the home page (except in `npm run dev`, where its card shows with a "Draft" chip, `getPostsToList()`), listings, tags, categories, related posts, RSS, the sitemap or `search.json`. On the live site (`CONTEXT=production`), in CI and in a plain local `npm run build` it has no page at all. To release: rename `9999-*.mdx` to the next number, keep `draft: true` while you check the page in the PR's deploy preview, remove it to publish, and bump `package.json` (`npm version patch --no-git-tag-version`) in the PR.
+- **Previewing and releasing a draft:** a post with `draft: true` has a page at its normal URL (`/blog/<slug>/`) in `npm run dev` and in Netlify deploy/branch previews (`SHOW_DRAFTS`, `src/lib/drafts.ts`, true when Netlify's `CONTEXT` is `deploy-preview` or `branch-deploy`), so it can be checked live before it is published. That page is `noindex`, shows a "Draft — not published" banner under the hero, and exists nowhere else: not in the home page (except in `npm run dev`, where its card shows with a "Draft" chip, `getPostsToList()`), listings, tags, categories, related posts, RSS, the sitemap or `search.json`. On the live site (`CONTEXT=production`), in CI and in a plain local `npm run build` it has no page at all. To release it, see "Releasing a post".
 
 ### Releasing a post
 
-The checklist from past releases (`0075` in #448 is a good example):
+A post reaches the live site in **two PRs**:
 
-1. Rename `9999-*.mdx` to the next number, and check the `slug`.
+1. **`post/<slug>`**: the post, written and reviewed, is merged as `9999-*.mdx` with `draft: true`. Open it as a **ready PR**: merging it publishes nothing.
+2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
+
+The checklist for the `deploy/` branch:
+
+1. Rename `9999-*.mdx` to the next number, with its images (hero, diagrams) and scripts, and check the `slug`.
 2. Set `date` to the publish day (`writing_date` keeps the day drafting started), and `draft: false`.
 3. Remove the author-notes `{/* */}` comment and any `TODO` left from drafting.
 4. **Title casing:** the posts are split (32 in Title Case, 35 in sentence case, December 2026), so don't pick one yourself. Show both forms and let Villoro choose.
@@ -383,5 +405,5 @@ The checklist from past releases (`0075` in #448 is a good example):
 - **`ThemeSwitcher` takes no props** (`className` was removed; it was always undefined).
 - **Reading time** is computed by `readingTimeForPost(post)` from the raw MDX `post.body` (typed on collection entries since Astro 7).
 - **Tailwind v4** — config is in the `@theme` block (in `generated-theme.css`); there is no `tailwind.config.js`.
-- **Astro 7 requires Node 22.x.** If you see `Node.js v20.x is not supported`, that's a local env issue, not the repo (`nvm use` reads `.nvmrc`).
+- **The Node version lives in two places:** `.nvmrc` (read by `nvm use`, both GitHub workflows and Netlify, where it wins over the dashboard setting) and `engines.node` in `package.json`. Change both together. An `EBADENGINE` warning or `Node.js v20.x is not supported` means your shell runs another version: run `nvm use`.
 - **Pages are cached network-first by the service worker** (`astro.config.mjs`, `AstroPWA`). A stale page after a deploy means the network was slow or offline, not a precache bug; don't add HTML to `globPatterns`.
