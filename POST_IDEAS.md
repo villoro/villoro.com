@@ -14,6 +14,6 @@ Titles are working titles.
 
 ## Started, but only an outline or notes
 
-- **Delta Lake:** how the table format works inside, its features and its maintenance. Branch `f/iceberg_and_delta`.
-- **Apache Iceberg:** the same for Iceberg. Branch `f/iceberg_and_delta`.
-- **Buying a home in Spain:** the timeline, how to compare mortgages, and the taxes. Branch `f/mortgage`.
+- **Delta Lake:** how the table format works inside, its features and its maintenance. Branch `post/iceberg-and-delta`.
+- **Apache Iceberg:** the same for Iceberg. Branch `post/iceberg-and-delta`.
+- **Buying a home in Spain:** the timeline, how to compare mortgages, and the taxes. Branch `post/mortgage`.
