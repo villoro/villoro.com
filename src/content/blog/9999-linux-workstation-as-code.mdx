@@ -186,7 +186,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "${1:-}" in
-    ubuntu) IMAGE=ubuntu:26.04
+    ubuntu) IMAGE=ubuntu:24.04
             PREP='userdel -r ubuntu 2>/dev/null; apt-get update -qq \
                   && apt-get install -y -qq sudo curl ca-certificates' ;;
     fedora) IMAGE=fedora:45
