@@ -354,6 +354,19 @@ test("every chart <canvas> is an image with a text description", () => {
   assert.deepEqual(offenders, []);
 });
 
+test("every chart script of a post uses the shared /js/charts.js", () => {
+  // It sets the colors of the dark theme and draws the charts again when the
+  // reader comes back to the post. A script that loads Chart.js by itself
+  // has unreadable text in dark mode, and empty charts on the second visit.
+  const dir = path.join(DIST, "js/posts");
+  const offenders = fs.readdirSync(dir).filter((file) => {
+    const code = fs.readFileSync(path.join(dir, file), "utf8");
+    return !code.includes('from "/js/charts.js"') || !code.includes("drawCharts(import.meta.url") || code.includes("cdn.jsdelivr.net");
+  });
+  assert.deepEqual(offenders, []);
+  assert.ok(fs.existsSync(path.join(DIST, "js/charts.js")));
+});
+
 test("every table has a name and column scopes, so a screen reader can announce it", () => {
   const offenders = pages.flatMap((page) => [
     ...(page.body.match(/<table\b[^>]*>/g) ?? [])
