@@ -113,6 +113,7 @@ public/                             served verbatim
 ├── fonts/                          self-hosted woff2 (Heebo, Signika, JetBrains Mono)
 ├── favicons/                       FancyLink company icons
 ├── images/                         logos, default favicon
+├── js/charts.js                    shared code of the charts: loads Chart.js, theme colours, redraw
 ├── js/posts/                       per-post Chart.js scripts
 ├── pwa/                            PWA icons
 └── robots.txt
@@ -399,7 +400,9 @@ The checklist for the `deploy/` branch:
 
 ### Charts and tables
 
-- **Data charts use Chart.js**, not SVG: a `public/js/posts/<nnnn>-plots-<topic>.js` that loads Chart.js from the CDN (copy `0060-plots-duckdb.js`: the URL is pinned to an exact version and has an `integrity` hash, so a CDN compromise or a new major can't change old posts), a `<script type="module" src="/js/posts/...">` after the frontmatter, and a `<canvas id=...>` where the chart goes. Give the canvas `role="img"`, an `aria-label` with the numbers, and fallback text (`npm test` fails on a canvas without `role="img"` and a label). Keep pandas in `#FF764D` as in earlier posts.
+- **Data charts use Chart.js**, not SVG: a `public/js/posts/<nnnn>-plots-<topic>.js` that imports `drawCharts` from `public/js/charts.js` (copy `0060-plots-duckdb.js`), a `<script type="module" src="/js/posts/...">` after the frontmatter, and a `<canvas id=...>` where the chart goes. Give the canvas `role="img"`, an `aria-label` with the numbers, and fallback text (`npm test` fails on a canvas without `role="img"` and a label).
+- **`charts.js` loads Chart.js, so a chart script never does it itself** (`npm test` checks it). The URL is pinned to an exact version and has an `integrity` hash, so a CDN compromise or a new major can't change old posts. It also sets the text and grid colours of each theme, and draws the charts again when the theme changes or the reader comes back to the post.
+- **Colours of a new chart:** the blue and the yellow of the site (`COLORS.blue`, `COLORS.yellow` in `charts.js`), the same in both themes. Yellow is almost invisible on white, so a yellow dot or line needs a dark border. Keep pandas in `#FF764D` (`COLORS.pandas`) as in earlier posts. For black lines or text use `theme.text`, which `drawCharts` passes to the script.
 - **Tables right-align every column but the first** (`prose.css`), which suits numbers. For a column of text, mark it left-aligned in the Markdown (`| --- | :--- |`): it renders as an inline `text-align:left`, which wins over the stylesheet.
 
 ### SVG diagrams
