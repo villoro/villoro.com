@@ -1,0 +1,367 @@
+---
+slug: linux-workstation-as-code
+title: My Linux Setup Is a Script
+meta_title: How I set up a Linux workstation with a repo of bash scripts
+description: How to install a Linux computer with one command, on Ubuntu based systems and Fedora. How to organize the scripts, how to test them in clean containers, and the fixes for the problems you may find.
+date: 2026-12-25
+writing_date: 2026-12-25
+image: /images/blog/9999-linux-setup-script-theater-rehearsal.jpg
+category: tools
+tags: [Linux, Tools, Automation, Setup]
+draft: true
+---
+
+{/* Author notes. Sources: linux-workstation (public): README, bootstrap.sh, scripts/, tests/docker-test.sh, docs/testing.md, docs/fedora-first-run.md, CI runs. The `curl | sh` demo was run on 2026-12-25 with a local server that cuts the answer. */}
+
+## Motivation
+
+Installing a Linux computer by hand is slow: you add repositories, install programs one by one and copy your settings. You do it once every few years, so you don't remember the steps. A list of notes helps, but it gets old: packages change their names and URLs stop working.
+
+You can put all of it in a repo, and then a new computer needs one command:
+
+```bash
+# on a new Fedora, first: sudo dnf install -y git
+git clone https://github.com/villoro/linux-workstation.git ~/GIT/linux-workstation
+cd ~/GIT/linux-workstation
+./bootstrap.sh
+```
+
+That is my repo, <FancyLink linkText="villoro/linux-workstation" url="https://github.com/villoro/linux-workstation" company="github" dark="true"/>. It's public, so you can copy the parts that you like. It works in systems based on Ubuntu, like <FancyLink linkText="Pop!_OS" url="https://system76.com/pop/" company="pop_os"/>, and in <FancyLink linkText="Fedora" url="https://fedoraproject.org/"/>.
+
+> [!abstract]
+> This post explains how to build a repo like this one, and how to fix the problems that you may find. The most important advice: **test the script in a clean container in every change**. It takes less than 4 minutes, and it finds the errors that you can't see on your own computer.
+
+## What the script does
+
+![One script for Ubuntu and Fedora](../../images/posts/2026/9999-workstation-bootstrap.svg)
+
+`bootstrap.sh` detects the system and runs the steps in order. Each step is a file that does one thing:
+
+| Step | Does |
+| ---: | :--- |
+| 10 | Basic command line tools |
+| 15, 16 | Graphics driver and boot menu, only if the hardware needs it |
+| 20, 25 | Dotfiles and shell |
+| 30 | Development tools: <FancyLink linkText="uv" url="https://docs.astral.sh/uv/" company="astral"/>, <FancyLink linkText="Node" url="https://nodejs.org/"/>, AI agents |
+| 35, 36 | Config of the AI agents, encryption keys |
+| 40 | Desktop apps from <FancyLink linkText="Flathub" url="https://flathub.org/" dark="true"/> |
+| 50 | Apps with their own repository: <FancyLink linkText="Docker" url="https://docs.docker.com/engine/install/"/>, <FancyLink linkText="Brave" url="https://brave.com/linux/"/>, <FancyLink linkText="Tailscale" url="https://tailscale.com/download/linux"/> |
+| 60, 70 | Folders of the NAS, git repos |
+| 75 | SSH access to the NAS |
+| 90 | Upgrade everything |
+
+The numbers have gaps, so you can add a step in the middle. And they are useful to run only a part:
+
+```bash
+./bootstrap.sh --dry-run      # only list the steps
+./bootstrap.sh --only 10,30   # run two of them
+```
+
+> [!warning] Don't run my repo as it is
+> It has my apps and my choices, and some steps change important things. For example, step 16 changes the boot menu of a computer that also has Windows. Look at the list with `--dry-run`, and copy the parts that you like.
+
+## How to build your own
+
+### Structure of the repo
+
+```text
+bootstrap.sh     # detects the system and runs scripts/NN-*.sh in order
+scripts/         # one step per file
+packages/        # lists of packages, apps and repos
+dotfiles/        # settings, managed with chezmoi
+tests/           # runs the main steps in a clean container
+docs/            # problems and their fixes
+logs/            # the output of each run, not in git
+```
+
+These are the rules that I recommend:
+
+| Rule | Why |
+| :--- | :--- |
+| **You can always run it again** | Each step checks what is already installed. The same script installs a new computer and updates an old one |
+| **Only bash** | A new computer doesn't have <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>, and sometimes not even Python. With bash you don't need to install anything first |
+| **The lists are not in the code** | Adding a package is adding a line to a text file |
+| **No secrets** | So the repo can be public. Passwords and keys are restored by hand, with a document that lists them |
+| **No log, no run** | The log says what changed in the computer and when. If the script can't write it, it stops before the first step |
+
+> [!note] Is bash enough?
+> With one user and two systems, it is: the whole repo has about 1,100 lines of bash, and <FancyLink linkText="ShellCheck" url="https://www.shellcheck.net/"/> looks at all of them in every PR. To configure 20 servers I would use Ansible.
+
+### Logs
+
+For me the logs are mandatory. The script changes a lot of things in the computer, and **without a log you can't know what it did**. So the first thing that it does is to create the log, and if it can't, it stops with an error:
+
+```bash
+LOG_FILE="logs/bootstrap-$(date +%Y%m%d-%H%M%S).log"
+if ! { mkdir -p logs && : > "$LOG_FILE"; } 2>/dev/null; then
+    echo "Cannot write the log, so nothing was run" >&2
+    exit 1
+fi
+exec > >(tee -a "$LOG_FILE") 2>&1
+```
+
+The last line sends all the output to the terminal and to the file. Each run has its own file, also when you only upgrade the system. If something fails, you can give that file to an AI agent, and it usually finds the problem.
+
+### Installing the packages
+
+This is the first step that you need. It reads a text file with one package per line and installs them:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The first name that apt can install. If there is none, the first one, so apt shows the error.
+resolve() {
+    local name names
+    IFS='|' read -ra names <<< "$1"
+    for name in "${names[@]}"; do
+        if apt-cache policy "$name" 2>/dev/null | grep -q 'Candidate: [^(]'; then
+            echo "$name"; return
+        fi
+    done
+    echo "${names[0]}"
+}
+
+# One package per line. Comments and empty lines are ignored.
+mapfile -t entries < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' packages/apt.txt)
+
+sudo apt-get update
+packages=()
+for entry in "${entries[@]}"; do packages+=("$(resolve "$entry")"); done
+sudo apt-get install -y "${packages[@]}"
+```
+
+`apt-get install` already skips what is installed, so you can run it again without any extra work. A line can have two names, like `7zip-rar|p7zip-rar`, for packages that have a different name in each version of the system.
+
+### Supporting Ubuntu and Fedora
+
+Ubuntu uses `apt` and Fedora uses `dnf`. You can read <FancyLink linkText="/etc/os-release" url="https://www.freedesktop.org/software/systemd/man/latest/os-release.html" company="systemd"/> to decide which one:
+
+```bash
+. /etc/os-release
+case " ${ID:-} ${ID_LIKE:-} " in
+    *" debian "*|*" ubuntu "*) PKG_MANAGER=apt ;;
+    *" fedora "*|*" rhel "*)   PKG_MANAGER=dnf ;;
+    *) die "Unsupported distro: ${PRETTY_NAME:-$ID}" ;;
+esac
+```
+
+With `ID_LIKE`, a system based on Ubuntu is detected without being in the list.
+
+The packages also have different names, so use one list for each system. A table with both names would be smarter, but two files of 20 lines are easier to understand.
+
+### Your settings
+
+<FancyLink linkText="chezmoi" url="https://www.chezmoi.io/"/> keeps your settings in the repo: git, the shell, the editor and the desktop. It uses templates, so one file can be a bit different in each computer.
+
+> [!tip] Look at the changes before applying them
+> Applying the settings changes the desktop while you are using it. So the script only installs and prepares chezmoi, and you do the rest:
+>
+> ```bash
+> chezmoi diff
+> chezmoi apply
+> ```
+
+## Testing it
+
+### In a clean container
+
+You can't test the script well on your computer, because everything is already installed. If it forgets to install `curl`, you won't notice it.
+
+A container is a clean computer that takes seconds to create:
+
+```bash
+tests/docker-test.sh ubuntu
+tests/docker-test.sh fedora
+```
+
+The test starts an empty image, creates a normal user with `sudo`, and runs the real script. The repo is mounted read-only, so the test can't change it. The only exception is the folder of the logs, because the script doesn't run without them.
+
+<Accordion title="The test, in code">
+
+```bash
+#!/usr/bin/env bash
+# Usage: tests/docker-test.sh <ubuntu|fedora>
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+case "${1:-}" in
+    ubuntu) IMAGE=ubuntu:26.04
+            PREP='userdel -r ubuntu 2>/dev/null; apt-get update -qq \
+                  && apt-get install -y -qq sudo curl ca-certificates' ;;
+    fedora) IMAGE=fedora:45
+            # some packages change kernel settings, and a container can't:
+            # replace sysctl with a program that does nothing
+            PREP='dnf install -y -q sudo curl util-linux procps-ng \
+                  && printf "#!/bin/sh\nexit 0\n" > "$(command -v sysctl)"' ;;
+    *) echo "Usage: $0 <ubuntu|fedora>" >&2; exit 2 ;;
+esac
+
+LOGS="$ROOT/logs/test-$1"           # each test saves its log here
+mkdir -p "$LOGS"
+docker run --rm -v "$ROOT:/repo:ro" -v "$LOGS:/repo/logs" \
+    -e CHEZMOI_NAME=Test -e CHEZMOI_EMAIL=test@example.com "$IMAGE" bash -c "
+    set -e
+    $PREP
+    useradd -u $(id -u) -m tester      # the same user id as here, to be able to read the repo
+    echo 'tester ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/tester
+    su tester -c 'cd /repo && ./bootstrap.sh --only 10,20,25,30,50'
+"
+```
+
+Be careful with what you install in `PREP`. Each program there is one that the test can't miss.
+
+</Accordion>
+
+### In every PR
+
+The CI runs the same test in every PR, for both systems. It really downloads and installs the programs, and it takes less than 4 minutes.
+
+> [!tip] Run it before you need it
+> The script can break even if you don't change it, because it depends on packages and URLs of other people. If the repo has had no changes for months, run the test by hand before you set up a new computer.
+
+### On a real computer
+
+A container has no services, no desktop and no drivers, so there are things that it can't check:
+
+![What each test can check](../../images/posts/2026/9999-workstation-tests.svg)
+
+For those, write a checklist and follow it the first time that you run the script on a real computer. The problems with services, the desktop, the graphics card and Windows in the next section are of this kind.
+
+## Problems and how to fix them
+
+These are the ones I had, or that the script has to avoid. If they depend on the system, I say the version.
+
+### Installing programs
+
+> [!problem] a package changes its name
+> Ubuntu 22.04 only has `p7zip-rar`, and Ubuntu 26.04 only has `7zip-rar`. With only one name in the list, the step fails in one of them.
+
+> [!fix] write both names in the list
+> Write `7zip-rar|p7zip-rar`, and install the first one that exists. It's the `resolve` function of the first step.
+
+> [!problem] an installer is cut in the middle
+> Many programs tell you to install them with `curl -fsSL https://example.com/install.sh | sh`. The shell doesn't wait for the end of the download. If the connection drops, it has already run the first part, and **it can also run the last line, if what is left is still a valid command**.
+
+> [!fix] download it first
+> With a file, `curl` ends with an error if the download is cut, and nothing runs:
+>
+> ```bash
+> tmp="$(mktemp)"
+> curl -fsSL --retry 4 -o "$tmp" https://example.com/install.sh && sh "$tmp"
+> ```
+
+![The connection drops in the middle](../../images/posts/2026/9999-workstation-curl-sh.svg)
+
+<Accordion title="The test of the cut download">
+
+I tested it with a small server that cuts the answer, and a script that only prints the command:
+
+```text
+$ curl -fsSL http://localhost:18999/full | sh
+WOULD RUN: rm -rf /home/me/.cache/old-app
+
+$ curl -fsSL http://localhost:18999/cut | sh
+curl: (18) end of response with 16 bytes missing
+WOULD RUN: rm -rf /home/me
+```
+
+And the exit code of the second one was 0, so your script would continue as if everything was fine.
+
+Many installers put everything inside a function, and call it in the last line. If the file is cut before that line, the function is never called and nothing runs. I tested that too. But you don't know if yours does it until you read it.
+
+</Accordion>
+
+> [!problem] one app fails and the rest are not installed
+> With `set -e`, the script stops at the first error. It's common with apps that you download from a URL with the version of the system: if you have a new version, the file may not exist yet.
+
+> [!fix] save the errors and show them at the end
+> Each app is a function, and the script continues if one fails:
+>
+> ```bash
+> failed=()
+> for app in docker brave tailscale; do
+>     "install_$app" || failed+=("$app")
+> done
+> (( ${#failed[@]} == 0 )) || { echo "Failed: ${failed[*]}" >&2; exit 1; }
+> ```
+>
+> Inside these functions `set -e` has no effect, so join their commands with `&&`.
+
+> [!problem] a program is installed but the terminal doesn't find it
+> uv and Node are installed in your home, in folders that the open terminal doesn't know yet.
+
+> [!fix] open a new terminal
+> And write it in the last message of the script, because it looks like the installation failed.
+
+### Services and desktop
+
+> [!problem] Docker is installed but not running
+> In Fedora 45, installing Docker or Tailscale doesn't start them.
+
+> [!fix] start them in the script
+> The first line skips it in the containers, which don't have services:
+>
+> ```bash
+> if [[ -d /run/systemd/system ]]; then
+>     sudo systemctl enable --now docker tailscaled
+> fi
+> ```
+
+> [!problem] links still open in Firefox
+> Installing another browser doesn't make it the default one.
+
+> [!fix] change it with a command
+>
+> ```bash
+> xdg-settings set default-web-browser brave-browser.desktop
+> ```
+
+> [!problem] Brave asks for the password of a new keyring
+> Browsers based on Chromium and Electron apps save their encryption key in the keyring of the system. If there is none, they ask you to create it the first time.
+
+> [!fix] start it without the keyring
+> Copy the launcher to your home and add an option to it:
+>
+> ```bash
+> mkdir -p ~/.local/share/applications
+> sed 's#^Exec=/usr/bin/brave-browser-stable#& --password-store=basic#' \
+>     /usr/share/applications/brave-browser.desktop \
+>     > ~/.local/share/applications/brave-browser.desktop
+> ```
+>
+> Do it only if you don't save passwords in the browser, because they would be less protected. I have mine in KeePassXC.
+
+### Graphics card and Windows
+
+> [!problem] Brave and other apps open blank
+> It happened with an NVIDIA GTX 1070 in Pop!_OS 26.04. The computer was using `nouveau`, the free driver, which is slow and unstable with that card.
+
+> [!fix] install the last driver that supports the card
+> For the GTX 10xx cards it's the 580. Newer ones don't support them, even if the system recommends them. `ubuntu-drivers devices` lists the ones for your card:
+>
+> ```bash
+> sudo apt-get install -y nvidia-driver-580   # and then reboot
+> ```
+
+> [!problem] the computer always starts Windows
+> With two systems, Windows can be the first one in the BIOS. And the boot menu of Pop!_OS (`systemd-boot`) only finds Windows if both are in the same EFI partition.
+
+> [!fix] put the Linux menu first and copy the Windows loader
+> Step 16 does both, and the <FancyLink linkText="docs on dual boot" url="https://github.com/villoro/linux-workstation/blob/main/docs/dual-boot.md" company="github" dark="true"/> explain how to undo it. If Windows uses BitLocker, have the recovery key before you try it, because Windows may ask for it.
+
+> [!important] Write down your own problems
+> Save each one in the repo with the symptom, the cause, the fix and **the version of the system**. In two years, the version will tell you if the note is still useful.
+
+## Is it worth it?
+
+If you have one computer and you keep it for 5 years, probably not. A list of programs is enough.
+
+I think it is if you have two or more computers, or if you change your tools often. When you find a tool that you like, you add it to the repo, and the other computers get it the next time that you run the script there. **I use it much more to change my computers than to install them.**
+
+## Conclusion
+
+A setup script is easy to write, but it gets old even if you don't touch it. **Testing it from zero in a container** is what lets you trust it when you have a new computer.
+
+> [!tip] How to start
+> Start only with the step that installs the packages: a text file and a loop. Test it in a container the same day. Add the next step the day you need it.
