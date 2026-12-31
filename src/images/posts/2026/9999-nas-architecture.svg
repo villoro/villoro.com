@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1600 1240" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
-  <title id="t">19 containers and one host</title>
+  <title id="t">The 19 containers and the host</title>
   <desc id="d">Map of the containers in four groups: data, documents, tools and media. Eight apps use the shared Postgres. Tailscale, timers, Samba and the UPS run on the host.</desc>
   <style>
     .card { fill: #ffffff; }
@@ -38,7 +38,7 @@
   </defs>
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="1240" rx="24" class="card"/>
-  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">19 containers and one host</text>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">The 19 containers and the host</text>
   <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">blue: apps that keep their data in the shared Postgres</text>
   <rect x="60" y="145" width="1480" height="64" rx="12" class="box" stroke-width="2.5"/>
   <text x="800.0" y="185" text-anchor="middle" font-size="22" font-weight="700" class="txt">My devices: over Tailscale, or from the home network</text>

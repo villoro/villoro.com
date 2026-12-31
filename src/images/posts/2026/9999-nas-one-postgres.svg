@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
-  <title id="t">One database server, many databases</title>
+  <title id="t">One Postgres per app, or one for all</title>
   <desc id="d">Left: every app with its own Postgres, eight servers to back up and update. Right: one Postgres with a database and a user per app.</desc>
   <style>
     .card { fill: #ffffff; }
@@ -38,10 +38,10 @@
   </defs>
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="640" rx="24" class="card"/>
-  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One database server, many databases</text>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One Postgres per app, or one for all</text>
   <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">each app only knows its own database</text>
   <rect x="60" y="145" width="700" height="430" rx="18" class="cont" stroke-width="2.5"/>
-  <text x="84" y="183" text-anchor="start" font-size="22" font-weight="700" class="txt">What most examples do</text>
+  <text x="84" y="183" text-anchor="start" font-size="22" font-weight="700" class="txt">One per app</text>
   <rect x="85" y="210" width="150" height="64" rx="12" class="box" stroke-width="2.5"/>
   <text x="160.0" y="249" text-anchor="middle" font-size="19" font-weight="700" class="txt">prefect</text>
   <rect x="250" y="210" width="150" height="64" rx="12" class="box" stroke-width="2.5"/>
@@ -69,7 +69,7 @@
   <text x="410" y="480" text-anchor="middle" font-size="22" font-weight="700" class="at">8 databases, 8 backups, 8 updates</text>
   <text x="410" y="515" text-anchor="middle" font-size="20" font-weight="400" class="mut">one failure only stops one app</text>
   <rect x="840" y="145" width="700" height="430" rx="18" class="cont" stroke-width="2.5"/>
-  <text x="864" y="183" text-anchor="start" font-size="22" font-weight="700" class="txt">What I do</text>
+  <text x="864" y="183" text-anchor="start" font-size="22" font-weight="700" class="txt">One shared</text>
   <rect x="865" y="210" width="150" height="64" rx="12" class="box" stroke-width="2.5"/>
   <text x="940.0" y="249" text-anchor="middle" font-size="19" font-weight="700" class="txt">prefect</text>
   <rect x="1030" y="210" width="150" height="64" rx="12" class="box" stroke-width="2.5"/>
