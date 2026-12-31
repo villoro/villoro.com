@@ -13,7 +13,7 @@ draft: true
 
 <script type="module" src="/js/posts/9999-nas-docker-architecture.js"></script>
 
-{/* Author notes. Sources: the compose files of vnas, `docker network inspect`, `docker images` and the history of Beszel (12 hours, 2026-12-25 from 00:20 to 12:20). Only the names of the media apps, nothing about how they work together. */}
+{/* Author notes. Sources: the compose files of vnas, `docker network inspect`, `docker images` and the history of Beszel (7 days, 2026-12-24 to 2026-12-31, averages of 2 hours). Only the names of the media apps, nothing about how they work together. */}
 
 > [!info] Continuation of another post
 > The NAS is the one of <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. The hardware is almost the same, but everything that runs on it is new.
@@ -29,7 +29,7 @@ A home server usually starts with one or two containers. Each project gives you 
 This post explains how to organize the containers so that the answers are easy. The example is my NAS: **19 containers on a <FancyLink linkText="TerraMaster F2-424" url="https://www.terra-master.com/" company="terramaster"/> with 8 GB of RAM** and a 4-core Intel N95.
 
 > [!abstract]
-> Three rules are enough: **one folder per stack, one database server for all the apps, and a shared network only when two stacks need to talk.** With them, the 19 containers use about 3.1 GB of memory, and only one of them can stop many others. The post also has the problems that you may find, with their fixes.
+> Three rules are enough: **one folder per stack, one database server for all the apps, and a shared network only when two stacks need to talk.** With them, the 19 containers use about 3.2 GB of memory, and only one of them can stop many others. The post also has the problems that you may find, with their fixes.
 
 ## What runs on the NAS
 
@@ -71,7 +71,7 @@ Many projects bring their own Postgres in the example, or use SQLite. With 8 app
 | | One per app | One shared |
 | :--- | :--- | :--- |
 | Backups | 8 things to back up | One script for all the databases |
-| Memory | One server for each app | 204 MB on average, for all |
+| Memory | One server for each app | 321 MB on average, for all |
 | Major upgrades | One app at a time | All at once |
 | If it fails | One app is down | 8 apps are down |
 
@@ -171,30 +171,33 @@ Two recommendations:
 
 ## How much memory they use
 
-These are the average and the maximum of 12 hours:
+This is the memory of each container during 7 days. The bar goes from the minimum to the maximum, and the dot is the average:
 
-<canvas id="memory-by-container" style="width:100%;height:560px;" role="img" aria-label="Average memory by container in MB: paperless 502, lightdash 493, prefect-worker 354, prefect-server 219, postgres 204, radarr 200, seerr 185, sonarr 155, bazarr 154, prowlarr 147, homepage 119, plex 113, lightdash-s3 85, gluetun 69, qbittorrent 69, beszel 30, filebrowser 17, beszel-agent 14, paperless-broker 4">Average and maximum memory of each container. The numbers are in the appendix.</canvas>
+<canvas id="memory-by-container" style="width:100%;height:560px;" role="img" aria-label="Average memory by container in MB, with the minimum and the maximum: lightdash 502 (483 to 545), paperless 463 (331 to 748), postgres 321 (171 to 371), prefect-worker 316 (176 to 403), prefect-server 225 (204 to 233), radarr 218 (177 to 401), bazarr 204 (54 to 242), seerr 175 (155 to 194), sonarr 141 (94 to 202), prowlarr 141 (40 to 172), plex 137 (70 to 439), homepage 100 (64 to 130), lightdash-s3 88 (60 to 110), qbittorrent 78 (13 to 173), gluetun 74 (60 to 88), beszel 31 (25 to 38), filebrowser 17 (13 to 21), beszel-agent 15 (13 to 16), paperless-broker 5 (4 to 6)">Minimum, average and maximum memory of each container. The numbers are in the appendix.</canvas>
 
 | Group | Containers | Average memory |
 | :--- | ---: | ---: |
-| Data | 4 | 1,151 MB |
-| Media | 8 | 1,092 MB |
-| Documents | 2 | 506 MB |
-| Database | 1 | 204 MB |
-| Tools | 4 | 180 MB |
-| **Total** | **19** | **3,133 MB** |
+| Media | 8 | 1,168 MB |
+| Data | 4 | 1,131 MB |
+| Documents | 2 | 468 MB |
+| Database | 1 | 321 MB |
+| Tools | 4 | 163 MB |
+| **Total** | **19** | **3,251 MB** |
 
 > [!success] 8 GB is enough for 19 containers
-> The whole system used **3.4 GB of 7.5 GB** on average, with a maximum of 3.7 GB. The CPU was at 15% on average.
+> The whole system used **3.7 GB of 7.5 GB** on average, with a maximum of 4.5 GB. The CPU was at 14% on average.
 
 If you want to know what fits in your server:
 
-* **Two containers use a third of the memory**: `paperless` and `lightdash`, with about 500 MB each.
-* **The shared database uses little.** The Postgres of 8 apps uses 204 MB, less than `prefect-server` alone.
-* **Look at the maximum too.** `prefect-worker` goes from 354 MB to 588 MB when a flow runs, and Plex goes from 113 MB to 284 MB.
+* **Two containers use almost a third of the memory**: `lightdash` and `paperless`, with about 500 MB each.
+* **The shared database is cheap.** The Postgres of 8 apps uses 321 MB, about the same as `prefect-worker` alone.
+* **Look at the maximum too.** `paperless` goes from 463 MB on average to 748 MB, and `plex` goes from 137 MB to 439 MB.
+
+> [!note] The real peaks are higher
+> Each value is the average of 2 hours, because Beszel doesn't keep more detail for a week. For example, the maximum of `prefect-worker` in the chart is 403 MB, but with one value per minute it reached 610 MB. The numbers of the whole system include the real peaks.
 
 > [!warning] There isn't much memory left
-> There were also 1.5 GB in swap, on average. I wouldn't add another app like Lightdash without buying more memory. And no container has a memory limit yet, so one with a leak could affect the rest.
+> There were also 1.8 GB in swap, on average. I wouldn't add another app like Lightdash without buying more memory. And no container has a memory limit yet, so one with a leak could affect the rest.
 
 ## What stops working if a container stops
 
@@ -291,32 +294,32 @@ Make this table for your server. It tells you what to check first when something
 
 ## Appendix: memory per container
 
-Average and maximum of 12 hours, from about 00:15 to 12:20 on 2026-12-25, one value every 10 minutes (74 values). It includes the daily maintenance of Plex and the backups. `seerr` was new that day and only has 3 values.
+Minimum, average and maximum of 7 days, from 2026-12-24 to 2026-12-31. There are 84 values, and each one is the average of 2 hours. They include the daily maintenance of Plex and the backups. `seerr` was installed during that week, so it has 75 values.
 
 <Accordion title="The 19 containers">
 
-| Container | Group | Average (MB) | Maximum (MB) |
-| :--- | :--- | ---: | ---: |
-| `paperless` | Documents | 502 | 584 |
-| `lightdash` | Data | 493 | 506 |
-| `prefect-worker` | Data | 354 | 588 |
-| `prefect-server` | Data | 219 | 228 |
-| `postgres` | Database | 204 | 354 |
-| `radarr` | Media | 200 | 372 |
-| `seerr` | Media | 185 | 201 |
-| `sonarr` | Media | 155 | 192 |
-| `bazarr` | Media | 154 | 225 |
-| `prowlarr` | Media | 147 | 159 |
-| `homepage` | Tools | 119 | 130 |
-| `plex` | Media | 113 | 284 |
-| `lightdash-s3` | Data | 85 | 106 |
-| `gluetun` | Media | 69 | 82 |
-| `qbittorrent` | Media | 69 | 290 |
-| `beszel` | Tools | 30 | 33 |
-| `filebrowser` | Tools | 17 | 20 |
-| `beszel-agent` | Tools | 14 | 14 |
-| `paperless-broker` | Documents | 4 | 6 |
+| Container | Group | Minimum (MB) | Average (MB) | Maximum (MB) |
+| :--- | :--- | ---: | ---: | ---: |
+| `lightdash` | Data | 483 | 502 | 545 |
+| `paperless` | Documents | 331 | 463 | 748 |
+| `postgres` | Database | 171 | 321 | 371 |
+| `prefect-worker` | Data | 176 | 316 | 403 |
+| `prefect-server` | Data | 204 | 225 | 233 |
+| `radarr` | Media | 177 | 218 | 401 |
+| `bazarr` | Media | 54 | 204 | 242 |
+| `seerr` | Media | 155 | 175 | 194 |
+| `sonarr` | Media | 94 | 141 | 202 |
+| `prowlarr` | Media | 40 | 141 | 172 |
+| `plex` | Media | 70 | 137 | 439 |
+| `homepage` | Tools | 64 | 100 | 130 |
+| `lightdash-s3` | Data | 60 | 88 | 110 |
+| `qbittorrent` | Media | 13 | 78 | 173 |
+| `gluetun` | Media | 60 | 74 | 88 |
+| `beszel` | Tools | 25 | 31 | 38 |
+| `filebrowser` | Tools | 13 | 17 | 21 |
+| `beszel-agent` | Tools | 13 | 15 | 16 |
+| `paperless-broker` | Documents | 4 | 5 | 6 |
 
 </Accordion>
 
-The total of the containers (3.1 GB) is the sum of the averages. It and the memory of the system (3.4 GB) are measured in different ways, so the difference is not exactly "what the host uses".
+The total of the containers (3.2 GB) is the sum of the averages. It and the memory of the system (3.7 GB) are measured in different ways, so the difference is not exactly "what the host uses".
