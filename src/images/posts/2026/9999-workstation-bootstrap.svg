@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1600 660" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
-  <title id="t">One command, two systems</title>
+  <title id="t">One script for Ubuntu and Fedora</title>
   <desc id="d">bootstrap.sh reads the name of the system, chooses apt or dnf, and runs the numbered steps in order.</desc>
   <style>
     .card { fill: #ffffff; }
@@ -38,7 +38,7 @@
   </defs>
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="660" rx="24" class="card"/>
-  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One command, two systems</text>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">One script for Ubuntu and Fedora</text>
   <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">blue: the same steps in both. The package manager and the packages change</text>
   <rect x="60" y="270" width="250" height="120" rx="12" class="box" stroke-width="2.5"/>
   <text x="185.0" y="326" text-anchor="middle" font-size="24" font-weight="700" class="txt">bootstrap.sh</text>

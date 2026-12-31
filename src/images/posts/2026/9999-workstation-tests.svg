@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1600 700" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
-  <title id="t">What each test can see</title>
+  <title id="t">What each test can check</title>
   <desc id="d">Containers check packages and the order of the steps. CI also installs the desktop apps in a virtual machine. Services, drivers and default apps can only be checked on a real computer.</desc>
   <style>
     .card { fill: #ffffff; }
@@ -38,12 +38,12 @@
   </defs>
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="700" rx="24" class="card"/>
-  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">What each test can see</text>
-  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the automatic tests find what breaks with time, the laptop finds the rest</text>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">What each test can check</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the automatic tests find what breaks with time, and the rest needs a real computer</text>
   <text x="60" y="180" text-anchor="start" font-size="21" font-weight="600" class="mut">What it can check</text>
-  <text x="880" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Container here</text>
-  <text x="1140" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">CI, every PR</text>
-  <text x="1400" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Real laptop</text>
+  <text x="880" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Local container</text>
+  <text x="1140" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">CI, weekly and PRs</text>
+  <text x="1400" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Real computer</text>
   <rect x="60" y="205" width="1480" height="58" rx="8" class="card"/>
   <text x="80" y="242" text-anchor="start" font-size="21" font-weight="600" class="txt">Packages exist, with that name</text>
   <rect x="815" y="214" width="130" height="40" rx="12" class="g" stroke-width="2.5"/>
@@ -92,5 +92,5 @@
   <text x="1140.0" y="580" text-anchor="middle" font-size="18" font-weight="700" class="rt">no</text>
   <rect x="1335" y="554" width="130" height="40" rx="12" class="g" stroke-width="2.5"/>
   <text x="1400.0" y="580" text-anchor="middle" font-size="18" font-weight="700" class="gt">yes</text>
-  <text x="800" y="660" text-anchor="middle" font-size="21" font-weight="400" class="mut">The first real run found problems that no container could see</text>
+  <text x="800" y="660" text-anchor="middle" font-size="21" font-weight="400" class="mut">Services, drivers and the desktop need a checklist on a real computer</text>
 </svg>
