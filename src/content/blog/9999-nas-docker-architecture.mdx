@@ -1,0 +1,325 @@
+---
+slug: nas-docker-architecture
+title: "19 Containers on a Small NAS: an Architecture Overview"
+meta_title: Architecture of a home NAS with 19 Docker containers and one Postgres
+description: How to organize many Docker containers on a home NAS so that it stays simple. One folder per stack, one shared Postgres and few networks, with the memory that 19 containers use and the fixes for the problems you may find.
+date: 2026-12-25
+writing_date: 2026-12-25
+image: /images/blog/9999-19-containers-small-nas-ant.jpg
+category: homelab
+tags: [NAS, Docker, Postgres, Architecture]
+draft: true
+---
+
+<script type="module" src="/js/posts/9999-nas-docker-architecture.js"></script>
+
+{/* Author notes. Sources: the compose files of vnas, `docker network inspect`, `docker images` and the history of Beszel (7 days, 2026-12-24 to 2026-12-31, averages of 2 hours). Only the names of the media apps, nothing about how they work together. */}
+
+> [!info] Continuation of another post
+> The NAS is the one of <FancyLink linkText="Setting Up and Optimizing a Terramaster NAS" url="https://villoro.com/blog/setting-up-terramaster-nas/" dark="true"/>. The hardware is almost the same, but everything that runs on it is new.
+
+## Motivation
+
+A home server usually starts with one or two containers. Each project gives you a `compose.yaml` to copy, with its own database, its own network and its own ports. With 10 or 20 of them, it's difficult to answer simple questions:
+
+* What stops working if I stop this container?
+* Why can't these two containers talk to each other?
+* Is there memory for one more?
+
+This post explains how to organize the containers so that the answers are easy. The example is my NAS: **19 containers on a <FancyLink linkText="TerraMaster F2-424" url="https://www.terra-master.com/" company="terramaster"/> with 8 GB of RAM** and a 4-core Intel N95.
+
+> [!abstract]
+> Three rules are enough: **one folder per stack, one database server for all the apps, and a shared network only when two stacks need to talk.** With them, the 19 containers use about 3.2 GB of memory, and only one of them can stop many others. The post also has the problems that you may find, with their fixes.
+
+## What runs on the NAS
+
+![The 19 containers of the NAS, grouped by what they do](../../images/posts/2026/9999-nas-architecture.svg)
+
+If you are looking for ideas for your own server, these are the apps:
+
+| Group | App | What it does |
+| :--- | :--- | :--- |
+| Data | <FancyLink linkText="Prefect" url="https://docs.prefect.io/" dark="true"/> (2) | Runs my personal data pipeline, <FancyLink linkText="vtasks" url="https://github.com/villoro/vtasks" company="github" dark="true"/>, once an hour. One container is the server, and the other one is the worker |
+| Data | <FancyLink linkText="Lightdash" url="https://docs.lightdash.com/"/> (2) | Dashboards on top of <FancyLink linkText="dbt" url="https://docs.getdbt.com/"/> models. It needs an S3 storage, and <FancyLink linkText="RustFS" url="https://rustfs.com/"/> is a small one |
+| Documents | <FancyLink linkText="Paperless-ngx" url="https://docs.paperless-ngx.com/"/> (2) | Reads, indexes and files my documents. It uses <FancyLink linkText="Valkey" url="https://valkey.io/"/>, the open source fork of Redis, as a task queue |
+| Media | <FancyLink linkText="Plex" url="https://www.plex.tv/"/> | Plays movies and series |
+| Media | `sonarr`, `radarr`, `prowlarr`, `bazarr`, `seerr` | Manage the library, the subtitles and the requests |
+| Media | `qbittorrent`, `gluetun` | A torrent client and a <FancyLink linkText="VPN" url="https://villoro.com/blog/vpn-tailscale/" dark="true"/> client |
+| Tools | <FancyLink linkText="Homepage" url="https://gethomepage.dev/"/> | The start page: a link to every app, and whether it is up |
+| Tools | <FancyLink linkText="File Browser" url="https://filebrowser.org/"/> | Moves files between the disks from the browser |
+| Tools | <FancyLink linkText="Beszel" url="https://beszel.dev/"/> (2) | CPU, memory, disks and containers, with history. The numbers of this post come from it |
+| Database | <FancyLink linkText="Postgres" url="https://www.postgresql.org/docs/17/"/> | The database of 8 of the apps |
+
+{/* TODO Villoro: I only name the media apps and say nothing about how they work together. Is this the right amount, or do you prefer to name fewer? */}
+
+The tables of the data pipeline are not here. They are in <FancyLink linkText="MotherDuck" url="https://motherduck.com/"/>, so if the NAS dies, no data of the pipeline is lost.
+
+## How to organize the containers
+
+### One folder per stack
+
+A **stack** is a folder with a `compose.yaml`, and it's what you deploy together. The 19 containers come from 12 stacks.
+
+If two containers always change together, put them in the same stack. If not, use two. For example, the server and the worker of Prefect are two stacks, so you can rebuild the worker without restarting the server.
+
+### One Postgres for all the apps
+
+Many projects bring their own Postgres in the example, or use SQLite. With 8 apps, that is 8 databases to back up and update. The alternative is **one Postgres, with a database and a user per app**:
+
+![One database server per app, or one for all](../../images/posts/2026/9999-nas-one-postgres.svg)
+
+| | One per app | One shared |
+| :--- | :--- | :--- |
+| Backups | 8 things to back up | One script for all the databases |
+| Memory | One server for each app | 321 MB on average, for all |
+| Major upgrades | One app at a time | All at once |
+| If it fails | One app is down | 8 apps are down |
+
+The last two rows are the disadvantages. **For a home server, I think having only one database to look after is worth it.** Do it from the start if you can: adding an app to the shared Postgres is a few lines, and moving it later from SQLite is much more work.
+
+Don't publish the port of Postgres on the host. The apps reach it from its network, and each user can only connect to its own database.
+
+<Accordion title="Creating the databases, in code">
+
+A script creates them, and it runs again after every deploy of the stack. So it has to check what already exists. This is the part for one app:
+
+```bash
+psql -v ON_ERROR_STOP=1 -U postgres -v app=paperless <<'SQL'
+\getenv pw PAPERLESS_DB_PASSWORD
+SELECT format('CREATE ROLE %I LOGIN', :'app')
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app') \gexec
+SELECT format('ALTER ROLE %I PASSWORD %L', :'app', :'pw') \gexec
+SELECT format('CREATE DATABASE %I OWNER %I', :'app', :'app')
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'app') \gexec
+SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', :'app') \gexec
+SQL
+```
+
+* `\gexec` runs the result of the query as a new command. It's how you write "create it only if it isn't there" in Postgres.
+* `\getenv` reads the password from the environment. With `-v password=...` it would be visible in the list of processes.
+* The last line is needed because, by default, <FancyLink linkText="any role can connect to any database" url="https://www.postgresql.org/docs/17/ddl-priv.html"/> of the server.
+
+</Accordion>
+
+### Few shared networks
+
+By default, <FancyLink linkText="Docker Compose creates one network per stack" url="https://docs.docker.com/compose/how-tos/networking/"/>, and containers in different stacks can't reach each other by name. Keep that default, and **add a shared network only when two stacks need to talk**:
+
+![Which container is in which network](../../images/posts/2026/9999-nas-networks.svg)
+
+| Network | Why it exists |
+| :--- | :--- |
+| `postgres` | The apps that need a database reach it here |
+| `prefect` | The worker asks the server for work |
+| `lightdash-publish` | The pipeline publishes the dashboards |
+| `lightdash` | Lightdash stores its query results |
+| `paperless` | Paperless uses its task queue |
+
+`lightdash` and `paperless` are only for the containers of one stack. For the shared ones, one stack creates the network, and the others join it with `external: true`:
+
+```yaml
+services:
+  lightdash:
+    image: lightdash/lightdash:3.553.9
+    networks: [postgres, lightdash, lightdash-publish]
+
+networks:
+  postgres:
+    external: true          # created by the postgres stack
+  lightdash:
+  lightdash-publish:
+    name: lightdash-publish
+    internal: true          # no internet through this one
+```
+
+The stack that creates the network has to be deployed first. In my case it's `postgres`.
+
+> [!warning] Limits of a shared network
+> Two apps in the `postgres` network can also open connections to each other, not only to the database. If you want to isolate them completely, you need one network per app.
+
+### A table with the ports
+
+Many apps use the same ports by default, like 8080 or 3000. Write a table in the repo with the port of each app, and look at it before you add a new one. I use ranges: `50xx` for the web pages, `60xx` for data and `70xx` for the administration of the NAS.
+
+### What to leave out of Docker
+
+**If it needs root or it manages the hardware, install it on the host.** Everything else goes in a container. In my NAS the host is Debian with <FancyLink linkText="OpenMediaVault" url="https://www.openmediavault.org/"/>, and it has:
+
+* **<FancyLink linkText="Tailscale" url="https://tailscale.com/"/>**: the way in from outside. There are no open ports in the router.
+* **<FancyLink linkText="systemd timers" url="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html" company="systemd"/>**: 9 of them, for the backups, the health check and the jobs that touch the hard drives. They need root and the real disks.
+* **<FancyLink linkText="Samba" url="https://www.samba.org/"/>**: the shared folders.
+* **<FancyLink linkText="NUT" url="https://networkupstools.org/"/>**: it talks to the UPS and turns the NAS off cleanly in a power cut.
+
+### Where to save the data
+
+| Disk | What it has | Why |
+| :--- | :--- | :--- |
+| Small SSD (128 GB) | Only the system, OpenMediaVault | It can be installed again |
+| SSD (1 TB, 105 GB used) | Docker, every database, all the app data, the documents | It's used 24/7 |
+| Hard drive 1 (16 TB, 2.7 TB used) | Movies and series | Big files that are read from time to time |
+| Hard drive 2 (16 TB) | A daily copy of the media and the app data, with the dumps of the databases | It's only a copy |
+
+Two recommendations:
+
+* **Put everything that runs all day on an SSD.** Then the hard drives can sleep most of the day.
+* **Use <FancyLink linkText="bind mounts" url="https://docs.docker.com/engine/storage/bind-mounts/"/> in one folder**, like `/srv/ssd/appdata/<stack>/`, and not Docker volumes. You always know where things are, and a backup is a copy of one folder. The exception is Postgres, which needs a dump first.
+
+{/* TODO Villoro: link here to the posts about the hard drives and the backups once they are published. */}
+
+> [!note] Size of the Docker images
+> The images use 35 GB, a third of the space used on the SSD. Lightdash alone is 14.4 GB, and `beszel-agent` is 16 MB.
+
+## How much memory they use
+
+This is the memory of each container during 7 days. The bar goes from the minimum to the maximum, and the dot is the average:
+
+<canvas id="memory-by-container" style="width:100%;height:560px;" role="img" aria-label="Average memory by container in MB, with the minimum and the maximum: lightdash 502 (483 to 545), paperless 463 (331 to 748), postgres 321 (171 to 371), prefect-worker 316 (176 to 403), prefect-server 225 (204 to 233), radarr 218 (177 to 401), bazarr 204 (54 to 242), seerr 175 (155 to 194), sonarr 141 (94 to 202), prowlarr 141 (40 to 172), plex 137 (70 to 439), homepage 100 (64 to 130), lightdash-s3 88 (60 to 110), qbittorrent 78 (13 to 173), gluetun 74 (60 to 88), beszel 31 (25 to 38), filebrowser 17 (13 to 21), beszel-agent 15 (13 to 16), paperless-broker 5 (4 to 6)">Minimum, average and maximum memory of each container. The numbers are in the appendix.</canvas>
+
+| Group | Containers | Average memory |
+| :--- | ---: | ---: |
+| Media | 8 | 1,168 MB |
+| Data | 4 | 1,131 MB |
+| Documents | 2 | 468 MB |
+| Database | 1 | 321 MB |
+| Tools | 4 | 163 MB |
+| **Total** | **19** | **3,251 MB** |
+
+> [!success] 8 GB is enough for 19 containers
+> The whole system used **3.7 GB of 7.5 GB** on average, with a maximum of 4.5 GB. The CPU was at 14% on average.
+
+If you want to know what fits in your server:
+
+* **Two containers use almost a third of the memory**: `lightdash` and `paperless`, with about 500 MB each.
+* **The shared database is cheap.** The Postgres of 8 apps uses 321 MB, about the same as `prefect-worker` alone.
+* **Look at the maximum too.** `paperless` goes from 463 MB on average to 748 MB, and `plex` goes from 137 MB to 439 MB.
+
+> [!note] The real peaks are higher
+> Each value is the average of 2 hours, because Beszel doesn't keep more detail for a week. For example, the maximum of `prefect-worker` in the chart is 403 MB, but with one value per minute it reached 610 MB. The numbers of the whole system include the real peaks.
+
+> [!warning] There isn't much memory left
+> There were also 1.8 GB in swap, on average. I wouldn't add another app like Lightdash without buying more memory. And no container has a memory limit yet, so one with a leak could affect the rest.
+
+## What stops working if a container stops
+
+Make this table for your server. It tells you what to check first when something fails, and what you can stop without problems. This is mine, made by reading the compose files:
+
+| If this stops | This stops working |
+| :--- | :--- |
+| `postgres` | Prefect, Lightdash, Paperless and the media library |
+| `prefect-server` | The pipeline. The dashboards still work, but the data gets old |
+| `prefect-worker` | The pipeline doesn't run, but the UI of Prefect does |
+| `gluetun` | `qbittorrent` has no internet |
+| `lightdash-s3` | The dashboards |
+| `paperless-broker` | New documents aren't processed |
+| `homepage`, `beszel`, `filebrowser`, `plex` | Only themselves |
+| Tailscale | Access from outside, and the shared folders. Most web pages still work from home, with the IP of the NAS |
+
+**Only `postgres` is needed by many others**, so it's the first one that needs a backup.
+
+## Problems and how to fix them
+
+### Networks
+
+> [!problem] the containers can't resolve any domain
+> If <FancyLink linkText="Tailscale" url="https://tailscale.com/docs/features/magicdns"/> manages the DNS of the host, the containers can get its server, `100.100.100.100`. It didn't answer them, so they couldn't find `github.com`.
+
+> [!fix] give Docker its own DNS servers
+> Write them in `/etc/docker/daemon.json` and restart Docker. The first one is the IP of your router:
+>
+> ```json
+> {
+>   "dns": ["192.168.1.1", "1.1.1.1"]
+> }
+> ```
+
+> [!problem] a container can't find the NAS by its name
+> From my computer, Lightdash is `http://vnas:5011`. That name comes from Tailscale, and it doesn't work inside a container. So the worker of Prefect couldn't publish the dashboards with that address.
+
+> [!fix] use a shared network and the name of the container
+> Put both containers in the same network, and use `http://lightdash:8080`: the name of the container, and the port **inside** it. With `internal: true`, that network connects the two and gives no way out to the internet.
+
+> [!problem] an app starts before the database
+> `depends_on` only works inside a stack. After a restart of the NAS, an app can start before Postgres is ready, and it fails.
+
+> [!fix] restart until the database is ready
+> Write `restart: unless-stopped` in all the containers. The app tries again until the database answers.
+
+### Ports
+
+> [!problem] the browser refuses to open the page
+> Chrome, Brave and Edge block some ports, and they show `ERR_UNSAFE_PORT`. For example 5060, 5061 and 6000. The app works, but you can't open it.
+
+> [!fix] use another port
+> Check <FancyLink linkText="the list of blocked ports" url="https://chromium.googlesource.com/chromium/src/+/main/net/base/port_util.cc" company="default"/> before you choose one. I moved Beszel from 5060 to 5070.
+
+> [!problem] the ports are open for the whole house
+> Docker opens a published port **on every network of the host**. If the router forwards nothing, nobody can reach it from the internet, but any device at home can.
+
+> [!fix] publish the port only in one IP
+> With `"127.0.0.1:5011:8080"` only the host can reach it, and with the IP of Tailscale, only your devices. I haven't done it yet. If you prefer a firewall, read first how <FancyLink linkText="Docker and firewalls" url="https://docs.docker.com/engine/network/packet-filtering-firewalls/"/> work together, because Docker writes its own rules.
+
+### Permissions
+
+> [!problem] an app asks for the Docker socket
+> Some apps need `/var/run/docker.sock` to see or create containers. That is <FancyLink linkText="almost the same as being root" url="https://docs.docker.com/engine/security/#docker-daemon-attack-surface"/> on the host, and mounting it with `:ro` doesn't limit what the app can ask to Docker.
+
+> [!fix] look for an option without it
+> The worker of Prefect can run the flows as processes and not as containers, and Homepage can check the apps with HTTP. In my NAS only the agent of Beszel has the socket, and it doesn't open any port.
+
+### Disks and upgrades
+
+> [!problem] Docker starts without its disk
+> If the data of Docker is on a second disk and that disk doesn't mount, Docker creates an empty folder on the system disk, and all the apps start empty.
+
+> [!fix] make Docker wait for the disk
+> Create `/etc/systemd/system/docker.service.d/mounts.conf` with the path of the disk, and run `systemctl daemon-reload`. Without the disk, Docker doesn't start:
+>
+> ```ini
+> [Unit]
+> RequiresMountsFor=/srv/ssd
+> ```
+
+> [!problem] Postgres 18 starts empty
+> From version 18, <FancyLink linkText="the image of Postgres" url="https://hub.docker.com/_/postgres" company="docker"/> keeps the data in another folder. If you only change the version, it doesn't use your data. And a major version can't read the files of the previous one.
+
+> [!fix] make a dump, and change the mount
+> Make a dump of every database, mount an empty folder in `/var/lib/postgresql` (and not in `/var/lib/postgresql/data`), start the new version and restore the dumps. I'm still on version 17, so I haven't done this one yet.
+
+## Conclusion
+
+19 containers sound like a lot, but with these rules there are only 12 folders, one database and a few networks to understand. **It's easy to add a new app, or to remove one.**
+
+> [!tip] How to start
+> Make the table of your own server, with what stops working if you stop each container. If you can't fill a row, that is the first thing to simplify.
+
+## Appendix: memory per container
+
+Minimum, average and maximum of 7 days, from 2026-12-24 to 2026-12-31. There are 84 values, and each one is the average of 2 hours. They include the daily maintenance of Plex and the backups. `seerr` was installed during that week, so it has 75 values.
+
+<Accordion title="The 19 containers">
+
+| Container | Group | Minimum (MB) | Average (MB) | Maximum (MB) |
+| :--- | :--- | ---: | ---: | ---: |
+| `lightdash` | Data | 483 | 502 | 545 |
+| `paperless` | Documents | 331 | 463 | 748 |
+| `postgres` | Database | 171 | 321 | 371 |
+| `prefect-worker` | Data | 176 | 316 | 403 |
+| `prefect-server` | Data | 204 | 225 | 233 |
+| `radarr` | Media | 177 | 218 | 401 |
+| `bazarr` | Media | 54 | 204 | 242 |
+| `seerr` | Media | 155 | 175 | 194 |
+| `sonarr` | Media | 94 | 141 | 202 |
+| `prowlarr` | Media | 40 | 141 | 172 |
+| `plex` | Media | 70 | 137 | 439 |
+| `homepage` | Tools | 64 | 100 | 130 |
+| `lightdash-s3` | Data | 60 | 88 | 110 |
+| `qbittorrent` | Media | 13 | 78 | 173 |
+| `gluetun` | Media | 60 | 74 | 88 |
+| `beszel` | Tools | 25 | 31 | 38 |
+| `filebrowser` | Tools | 13 | 17 | 21 |
+| `beszel-agent` | Tools | 13 | 15 | 16 |
+| `paperless-broker` | Documents | 4 | 5 | 6 |
+
+</Accordion>
+
+The total of the containers (3.2 GB) is the sum of the averages. It and the memory of the system (3.7 GB) are measured in different ways, so the difference is not exactly "what the host uses".
