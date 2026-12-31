@@ -137,10 +137,10 @@ Each part is there for a reason:
 
 I think this makes the biggest difference. Many apps keep their configuration in a database, and you change it by clicking.
 
-> [!failure] Problem: the settings aren't in the repo
+> [!problem] the settings aren't in the repo
 > With only the `compose.yaml`, a new NAS would have all the apps running and none of them set up. I would have to configure them by hand again.
 
-> [!success] Fix: the settings go through the API, in every deploy
+> [!fix] the settings go through the API, in every deploy
 > For those apps, `post-deploy.sh` calls the API and leaves the settings as the repo says. I still use the UI to look for the setting that I need. Then I write it in the script.
 
 It has a side effect that I like:

@@ -192,6 +192,8 @@ Defined in `src/plugins/remark-callouts.mjs`. Usable in markdown without shortco
 
 Types: `abstract` (alias `summary`), `tip` (`hint`), `success` (`check`), `question` (`help`), `warning` (`caution`), `failure` (`fail`), `danger` (`error`), `quote` (`cite`), `note`, `info`, `important`.
 
+**Callout titles are plain text.** With inline code or a link in the title, the title is cut there and the rest moves to the body.
+
 ### Problem and fix pairs
 
 A problem and its solution go in one card (`ProblemFix.astro`), not in a red callout followed by a green one:
@@ -324,6 +326,7 @@ ArticleLayout uses CSS counters: H2 → "1.", H3 → "1.1", H4 → "1.1.1", H5 �
 - **Name branches `<type>/<short-name>`**, in lowercase with hyphens. Pick the type from the table in "Branch names" below; a branch without one is wrong.
 - **Incremental commits, like a developer.** Don't squash a whole task into one commit. Commit each logical step as you complete it (e.g. "move the files" → commit, "add the resolver" → commit, "fix the consumers" → commit, "update docs + version bump" → commit). Each commit message explains the why, not just the what.
 - **Bump the version** (`package.json` + `package-lock.json`, e.g. `npm version X.Y.Z --no-git-tag-version`) in every site-affecting PR — CI's `check_version` fails otherwise. Fold it into the final docs/cleanup commit.
+- **After a PR is merged, the other open ones need `main` and a new version.** Merge `origin/main`, keep its `package.json` and `package-lock.json`, and run `npm version patch --no-git-tag-version`. CI doesn't run on a PR with conflicts.
 - **Keep `IMPROVEMENTS.md` current.** When implementing an item from it, remove that item (and fix cross-references) in the same PR.
 - **Keep `POST_IDEAS.md` current.** It's the only list of ideas for posts that aren't written yet: don't create another file. Add new ideas there, and remove one as soon as its post is written, even as a draft.
 - **Run `npm run format` before committing** code in `src/` (CI checks it). Posts in `src/content/` are not formatted.
@@ -355,6 +358,10 @@ Posts are co-written, not generated in one go:
 - **Commit what Villoro accepts, then continue.** Leave each change uncommitted until Villoro says it's good, so they can review it as a diff. When they accept it, commit that part (message prefixed `Draft:`) and only then move on to the next thing they asked for. Don't run ahead to the next section.
 - **Length:** most posts are ~300–500 lines of MDX. Keep the main body lean; push detail (per-case numbers, tables of measurements) to an appendix and give the main text a headline figure.
 - **Voice:** first person, direct, short paragraphs, **bold** for the key phrase, bullets over long prose. Match an existing post (e.g. `0068-be-nice-data.mdx`) rather than inventing a style. **Plain and explanatory, not literary:** no dramatic fragments ("It doesn't change. It disappears."), no punchline triplets ("It's cheap, it's fast, and it has one blind spot"), no paired contrasts ("For its users… For the lake…"), no "you will be asked"-style asides. Say what happens and why, in complete sentences.
+- **Write for the reader, not the history of how you got there.** Show the end result and how to build it, and then the problems with their fixes, in case the reader has the same ones. "This time I had two computers to prepare..." is history: leave it out.
+- **Headings name the topic**, they aren't slogans: "Backing up the databases" and not "Don't copy a database, dump it". The first one is usually "Motivation". The same goes for callout titles.
+- **Explain a name before using it.** If a table or an example uses a script, a command or a term of the project, say first what it is. In the post about the NAS repo, a table showed `bootstrap.sh` and `deploy.sh` before the text said what they do.
+- **Explain each thing once.** A table, a diagram and a code block that say the same are redundant: keep the clearest one. Code stays when the reader can copy it.
 - **No manual numbers in headings.** H2–H5 are auto-numbered (see "Heading numbering"), so `### 1. Attach` renders as "4.1 1. Attach". Write `### Attach`.
 - **Break up long text.** Use callouts (`[!abstract]` for the thesis, `[!tip]` for a striking number or aside), small tables, and SVG diagrams. Villoro likes diagrams: propose one whenever a concept has a shape (zones, flows, before/after).
 - **Link generously.** Earlier posts on the same topic (`<FancyLink url="https://villoro.com/blog/<slug>/" dark="true"/>`) and official docs for any tool, extension or connector mentioned.
@@ -373,6 +380,8 @@ A post reaches the live site in **two PRs**:
 2. **`deploy/<slug>`**: a new branch from fresh `origin/main` that publishes it. Open it as a **draft PR** until the publish day, because merging it publishes the post.
 
 **Only create the `deploy/` branch when Villoro asks for it.** Merged posts can stay in `main` as drafts with no release date.
+
+**Fixes to a merged post don't go in its `deploy/` PR**, which only has release changes. They go in a `post/` PR to `main`, and then `main` is merged into the `deploy/` branch. Fixes for several posts can share one PR.
 
 The checklist for the `deploy/` branch:
 
