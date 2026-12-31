@@ -39,10 +39,10 @@
   <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
   <rect width="1600" height="700" rx="24" class="card"/>
   <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">What each test can check</text>
-  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the automatic tests find what breaks with time, and the rest needs a real computer</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the automatic tests check the installation, and the rest needs a real computer</text>
   <text x="60" y="180" text-anchor="start" font-size="21" font-weight="600" class="mut">What it can check</text>
   <text x="880" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Local container</text>
-  <text x="1140" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">CI, weekly and PRs</text>
+  <text x="1140" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">CI, every PR</text>
   <text x="1400" y="180" text-anchor="middle" font-size="21" font-weight="700" class="txt">Real computer</text>
   <rect x="60" y="205" width="1480" height="58" rx="8" class="card"/>
   <text x="80" y="242" text-anchor="start" font-size="21" font-weight="600" class="txt">Packages exist, with that name</text>

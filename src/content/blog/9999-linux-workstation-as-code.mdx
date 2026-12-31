@@ -2,7 +2,7 @@
 slug: linux-workstation-as-code
 title: My Linux Setup Is a Script
 meta_title: How I set up a Linux workstation with a repo of bash scripts
-description: How to install a Linux computer with one command, on Ubuntu based systems and Fedora. How to organize the scripts, how to test them every week in clean containers, and the fixes for the problems you may find.
+description: How to install a Linux computer with one command, on Ubuntu based systems and Fedora. How to organize the scripts, how to test them in clean containers, and the fixes for the problems you may find.
 date: 2026-12-25
 writing_date: 2026-12-25
 image: /images/blog/9999-linux-setup-script-theater-rehearsal.jpg
@@ -29,7 +29,7 @@ cd ~/GIT/linux-workstation
 That is my repo, <FancyLink linkText="villoro/linux-workstation" url="https://github.com/villoro/linux-workstation" company="github" dark="true"/>. It's public, so you can copy the parts that you like. It works in systems based on Ubuntu, like <FancyLink linkText="Pop!_OS" url="https://system76.com/pop/" company="pop_os"/>, and in <FancyLink linkText="Fedora" url="https://fedoraproject.org/"/>.
 
 > [!abstract]
-> This post explains how to build a repo like this one, and how to fix the problems that you may find. The most important advice: **test the script every week in a clean container**. It takes less than 4 minutes, and without it the script will probably be broken the day you need it.
+> This post explains how to build a repo like this one, and how to fix the problems that you may find. The most important advice: **test the script in a clean container in every change**. It takes less than 4 minutes, and it finds the errors that you can't see on your own computer.
 
 ## What the script does
 
@@ -196,21 +196,12 @@ Be careful with what you install in `PREP`. Each program there is one that the t
 
 </Accordion>
 
-### Every week
+### In every PR
 
-The script can break even if you don't change it, because it depends on packages and URLs of other people. So run the tests in every PR and also every week. With GitHub Actions:
+The CI runs the same test in every PR, for both systems. It really downloads and installs the programs, and it takes less than 4 minutes.
 
-```yaml
-on:
-  pull_request:
-  schedule:
-    - cron: "0 5 * * 1"   # Mondays, 05:00 UTC
-```
-
-It really downloads and installs the programs, for both systems, and it takes less than 4 minutes.
-
-> [!warning] GitHub can stop the weekly run
-> In a public repo, <FancyLink linkText="GitHub disables the scheduled runs" url="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule" company="github" dark="true"/> after 60 days without activity. You can enable them again with `gh workflow enable <file>`.
+> [!tip] Run it before you need it
+> The script can break even if you don't change it, because it depends on packages and URLs of other people. If the repo has had no changes for months, run the test by hand before you set up a new computer.
 
 ### On a real computer
 
@@ -353,7 +344,7 @@ I think it is if you have two or more computers, or if you change your tools oft
 
 ## Conclusion
 
-A setup script is easy to write, but it gets old even if you don't touch it. **Testing it from zero every week** is what lets you trust it when you have a new computer.
+A setup script is easy to write, but it gets old even if you don't touch it. **Testing it from zero in a container** is what lets you trust it when you have a new computer.
 
 > [!tip] How to start
 > Start only with the step that installs the packages: a text file and a loop. Test it in a container the same day. Add the next step the day you need it.
