@@ -40,8 +40,8 @@ script.onload = function () {
       data: {
         labels: names,
         datasets: [
-          { type: "scatter", label: "average", backgroundColor: "#FF764D", borderColor: "#FFFFFF", borderWidth: 2, pointRadius: small ? 4 : 6, pointHoverRadius: small ? 5 : 7, data: memory.map(([name, , avg]) => ({ x: avg, y: name })) },
-          { type: "bar", label: "minimum to maximum", backgroundColor: "#8DB6FA", barPercentage: 0.5, borderRadius: 4, borderSkipped: false, data: memory.map(([, min, , max]) => [min, max]) },
+          { type: "scatter", label: "average", backgroundColor: "#ffc33a", borderColor: isDark() ? "#1C1C1C" : "#14284F", borderWidth: 2, pointRadius: small ? 4 : 6, pointHoverRadius: small ? 5 : 7, data: memory.map(([name, , avg]) => ({ x: avg, y: name })) },
+          { type: "bar", label: "minimum to maximum", backgroundColor: "#3a76ff", barPercentage: 0.5, borderRadius: 4, borderSkipped: false, data: memory.map(([, min, , max]) => [min, max]) },
         ],
       },
       options: {
