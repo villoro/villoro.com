@@ -54,6 +54,7 @@ Each step does one thing and has a number:
 | 40 | Desktop apps from <FancyLink linkText="Flathub" url="https://flathub.org/" dark="true"/> |
 | 50 | Apps with their own repository: <FancyLink linkText="Docker" url="https://docs.docker.com/engine/install/"/>, <FancyLink linkText="Brave" url="https://brave.com/linux/"/>, <FancyLink linkText="Tailscale" url="https://tailscale.com/download/linux"/> |
 | 60, 70 | Folders of my NAS, my git repos |
+| 75 | SSH access to the NAS |
 | 90 | Upgrade everything |
 
 The numbers have gaps, so I can add a step in the middle. And they are useful to run only a part:
@@ -202,10 +203,17 @@ It finds two kinds of problems:
 
 The second kind can break the script even if you didn't change anything.
 
-{/* TODO Villoro: CI only runs on PRs, so an outside change is only found with the next PR. Would a weekly scheduled run make sense? If you add it, the post gets better. */}
+So the tests also run every Monday, even if there are no changes:
 
-> [!tip] Run the tests every week
-> If you don't change the repo often, add a weekly run to the CI. If not, you will only find a broken URL the next time that you set up a computer.
+```yaml
+on:
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"   # Mondays, 05:00 UTC
+```
+
+> [!warning] GitHub can stop the weekly run
+> In a public repo, <FancyLink linkText="GitHub disables the scheduled runs" url="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule" company="github" dark="true"/> after 60 days without activity. You can enable them again with `gh workflow enable <file>`.
 
 ## Limits of the containers
 
@@ -275,7 +283,7 @@ Each real run saves its log in `logs/`. If something fails on another computer, 
 
 If you have one computer and you keep it for 5 years, probably not. A list of programs is enough.
 
-For me it is, because **I use it much more to change my computers than to install them.** When I find a tool that I like, I add it to the repo, and the other computer gets it the next time I run the script there. The last change was sharing the config of my AI agents, and it was one more step.
+For me it is, because **I use it much more to change my computers than to install them.** When I find a tool that I like, I add it to the repo, and the other computer gets it the next time I run the script there. The last change was the SSH access to my NAS, and it was one more step.
 
 If you are also changing how you work with Python, step 30 is where I install uv. I wrote about it in <FancyLink linkText="Astral: uv and ruff" url="https://villoro.com/blog/astral-tools-uv-and-ruff/" dark="true"/>.
 
