@@ -82,10 +82,25 @@ These are the rules that I recommend:
 | **Only bash** | A new computer doesn't have <FancyLink linkText="Ansible" url="https://docs.ansible.com/"/>, and sometimes not even Python. With bash you don't need to install anything first |
 | **The lists are not in the code** | Adding a package is adding a line to a text file |
 | **No secrets** | So the repo can be public. Passwords and keys are restored by hand, with a document that lists them |
-| **Save the output of each run** | If something fails, the log has everything. You can also give it to an AI agent, and it usually finds the problem |
+| **No log, no run** | The log says what changed in the computer and when. If the script can't write it, it stops before the first step |
 
 > [!note] Is bash enough?
 > With one user and two systems, it is: the whole repo has about 1,100 lines of bash, and <FancyLink linkText="ShellCheck" url="https://www.shellcheck.net/"/> looks at all of them in every PR. To configure 20 servers I would use Ansible.
+
+### Logs
+
+For me the logs are mandatory. The script changes a lot of things in the computer, and **without a log you can't know what it did**. So the first thing that it does is to create the log, and if it can't, it stops with an error:
+
+```bash
+LOG_FILE="logs/bootstrap-$(date +%Y%m%d-%H%M%S).log"
+if ! { mkdir -p logs && : > "$LOG_FILE"; } 2>/dev/null; then
+    echo "Cannot write the log, so nothing was run" >&2
+    exit 1
+fi
+exec > >(tee -a "$LOG_FILE") 2>&1
+```
+
+The last line sends all the output to the terminal and to the file. Each run has its own file, also when you only upgrade the system. If something fails, you can give that file to an AI agent, and it usually finds the problem.
 
 ### Installing the packages
 
@@ -160,7 +175,7 @@ tests/docker-test.sh ubuntu
 tests/docker-test.sh fedora
 ```
 
-The test starts an empty image, creates a normal user with `sudo`, and runs the real script. The repo is mounted read-only, so the test can't change it.
+The test starts an empty image, creates a normal user with `sudo`, and runs the real script. The repo is mounted read-only, so the test can't change it. The only exception is the folder of the logs, because the script doesn't run without them.
 
 <Accordion title="The test, in code">
 
@@ -182,7 +197,9 @@ case "${1:-}" in
     *) echo "Usage: $0 <ubuntu|fedora>" >&2; exit 2 ;;
 esac
 
-docker run --rm -v "$ROOT:/repo:ro" \
+LOGS="$ROOT/logs/test-$1"           # each test saves its log here
+mkdir -p "$LOGS"
+docker run --rm -v "$ROOT:/repo:ro" -v "$LOGS:/repo/logs" \
     -e CHEZMOI_NAME=Test -e CHEZMOI_EMAIL=test@example.com "$IMAGE" bash -c "
     set -e
     $PREP
