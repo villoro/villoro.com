@@ -1,0 +1,306 @@
+---
+slug: global-agent-config
+title: One Config for All My AI Agents
+meta_title: One private repo with my config for Claude Code and Codex
+description: How to share your personal rules and skills between Claude Code and Codex with one private repo and some symlinks. What to load in every session, how to turn corrections into rules, and the fixes for the problems you may find.
+date: 2026-12-25
+writing_date: 2026-12-25
+image: /images/blog/9999-one-config-ai-agents-miniature-team.jpg
+category: AI
+tags: [AI, Tools, Git, Best Practices]
+draft: true
+---
+
+{/* Author notes. Sources: vagents-config (private repo: don't link it, don't quote ABOUT.md): README, AGENTS.md, install.sh, scripts/check_skills.py, skills/. Sizes from 2026-12-31. */}
+
+> [!info] Continuation of another post
+> <FancyLink linkText="A Multi-Agent Setup That Learns" url="https://villoro.com/blog/multi-agent-setup/" dark="true"/> is about the rules of a team, shared between repos. This one is about **the rules of one person**.
+
+## Motivation
+
+An `AGENTS.md` in a repo tells the agents how that project works. But it doesn't say how **you** like to work, so you end up correcting the same things in every project:
+
+* Don't use `while True`.
+* Don't write long PR descriptions.
+* When I ask a question, answer it, and don't start changing files.
+
+You can write these rules once, and have them in every project and in every tool that you use.
+
+> [!abstract]
+> Put your personal rules in **one private repo, and link it into every tool**. The files are simple Markdown, and the installation is a script that creates symlinks. This post explains how to build it, how to turn each correction into a rule, and how to fix the problems that you may find.
+
+## What goes in the repo
+
+![One repo, linked into every tool](../../images/posts/2026/9999-global-agent-config.svg)
+
+| File | What it has | When it's read |
+| :--- | :--- | :--- |
+| `AGENTS.md` | How you work: git, language, writing | In every session |
+| `ABOUT.md` | Who you are and what you work on | If the agent needs it |
+| `skills/` | How to do one kind of task: write Python, write a text, name a file | When the task needs it |
+| `install.sh` | Links everything into the tools | On each computer |
+
+### Rules for every session
+
+`AGENTS.md` is loaded in **every** session, so each line costs tokens every time, also when you only ask for the name of a function. These are the sizes of my files:
+
+| | Size | Loaded |
+| :--- | ---: | :--- |
+| `AGENTS.md` | 5.7 KB, 103 lines | Always |
+| 3 skills: only the descriptions | Less than 1 KB | Always |
+| 3 skills: the full text | 9.3 KB | Only the one that is needed |
+| `ABOUT.md` | About 2 KB | Only if it's needed |
+
+> [!tip] How to decide where a rule goes
+> If it's about **how you work**, it goes in `AGENTS.md`. If it's about **how to do something**, it's a skill. With this, the biggest part of the text is only read when it's useful.
+
+### Skills
+
+This way of loading is part of the <FancyLink linkText="Agent Skills" url="https://agentskills.io/" dark="true"/> format. The agent sees the name and the description of every skill, and it opens the file if the task matches. So the description is the most important line. This is one of mine:
+
+```markdown
+---
+name: v-file-naming
+description: Use when renaming, saving or organizing personal documents
+  and files (paperwork, invoices, bookings, PDFs, scans). Covers the
+  date-first naming convention.
+---
+```
+
+It says **when** to use it, and not only what it is. With a description like "File naming conventions", the agent has to guess.
+
+## Linking it into the tools
+
+<FancyLink linkText="Claude Code" url="https://code.claude.com/docs/en/memory"/> and <FancyLink linkText="Codex" url="https://developers.openai.com/codex/guides/agents-md" company="openai"/> look for the same things in different places:
+
+| In the repo | Claude Code | Codex |
+| :--- | :--- | :--- |
+| `AGENTS.md` | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` |
+| `skills/<name>/` | `~/.claude/skills/<name>` | `~/.agents/skills/<name>` |
+
+Use symlinks and not copies. When you edit a rule, both tools have it in the next session, and there are no old copies.
+
+<Accordion title="The installer, in code">
+
+This is the important part of the script. You can run it again at any time:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+link() {   # link <file in the repo> <where the tool looks for it>
+    if [[ -e "$2" && ! -L "$2" ]]; then
+        echo "WARN: $2 is a real file, skipping it" >&2      # never replace somebody's config
+        return 0
+    fi
+    mkdir -p "$(dirname "$2")"
+    ln -sfn "$1" "$2"
+}
+
+link "$REPO/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+link "$REPO/AGENTS.md" "$HOME/.codex/AGENTS.md"
+link "$REPO/ABOUT.md"  "$HOME/.claude/ABOUT.md"      # AGENTS.md has a link to it
+link "$REPO/ABOUT.md"  "$HOME/.codex/ABOUT.md"
+
+for skill in "$REPO"/skills/*/; do
+    skill="${skill%/}"
+    for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+        link "$skill" "$dir/$(basename "$skill")"
+    done
+done
+
+# Remove the links of the skills that I deleted from the repo
+for entry in "$HOME"/.claude/skills/* "$HOME"/.agents/skills/*; do
+    if [[ -L "$entry" && ! -e "$entry" && "$(readlink "$entry")" == "$REPO"/* ]]; then
+        rm "$entry"
+    fi
+done
+```
+
+</Accordion>
+
+### Supporting both tools
+
+If you use more than one tool, write everything so that it works in all of them:
+
+* No special syntax of one tool in <FancyLink linkText="AGENTS.md" url="https://agents.md/" company="agents" dark="true"/>.
+* Simple `SKILL.md` files, with a name and a description.
+* If something is only possible in one of them, say it in the file.
+
+Subagents are the exception, because each tool has its own format. If you can choose, write a skill.
+
+### Global config or submodule
+
+A team can share its instructions with <FancyLink linkText="a git submodule" url="https://villoro.com/blog/multi-agent-setup/#a-shared-skills-repo-mounted-as-a-submodule" dark="true"/> in each repo. For personal rules I recommend the global config:
+
+| | Submodule | Global |
+| :--- | :--- | :--- |
+| Good for | The rules of a team | The rules of a person |
+| Who gets it | Everybody with the repo and access to the submodule | Only you |
+| Where you add it | In every repo | Once in each computer |
+| Version | Fixed in each repo | The last one downloaded on each computer |
+| A bad change | Affects the repos that update | Affects everything at once |
+
+With a submodule, your colleagues can't download your private repo. And if they can, your preferences apply to their agents too. The disadvantage of the global config is the last row, but for one person it's fine.
+
+## Priority of the rules
+
+![Which rule wins](../../images/posts/2026/9999-agents-which-rule-wins.svg)
+
+The agent reads your rules and the ones of the project together. When they say something different, **the project should win**. For example, my rules say how to merge a PR. If a project says "don't merge", the agent must not do it.
+
+Both tools read the most general file first, but there is no code that decides which rule wins. They are all text in the same context, and the agent decides. Two things help:
+
+* **Write it in your rules.** My Python skill says "A repo's own code standards win over this".
+* **Avoid contradictions.** Keep your rules about the things that projects don't talk about.
+
+{/* TODO Villoro: only the Python skill and the README say that the project wins. AGENTS.md doesn't. Worth adding one line there? Then this paragraph can say it too. */}
+
+## Turning corrections into rules
+
+I think this is the most useful part. Each time that you correct an agent, that correction can be a rule, and then you don't need to repeat it.
+
+![A correction becomes a rule](../../images/posts/2026/9999-agents-correction-loop.svg)
+
+You can ask the agents to propose the rules themselves. This is what my `AGENTS.md` says:
+
+> [!quote] AGENTS.md
+> Every session is a chance to commit something: a rule, a decision, a fix to the docs, here or in the repo you are working on. Don't keep lessons in private agent memory or only in the chat: they get lost.
+
+For example, when an agent waits for something with `while True`, ask it to write what it learned as a rule. This one is in my Python skill:
+
+> [!quote] v-python-style
+> **No `while True` loops**, and avoid `while` in general. Use a bounded `for` with `break`, and an `else` that raises when it reaches the end.
+
+```python
+for _ in range(MAX_POLLS):
+    if get_status(job) == "completed":
+        break
+    time.sleep(5)
+else:
+    raise JobTimeoutError(f"{job=} not completed after {MAX_POLLS} polls")
+```
+
+Review each rule as any other PR, because **the agent tends to write three rules where one is enough**.
+
+{/* TODO Villoro: "tends to write three rules where one is enough" is my reading. Is it your experience? */}
+
+### Rules to start with
+
+These are the ones that I use the most. You can copy them:
+
+| Rule | What it says |
+| :--- | :--- |
+| **A question is not an order** | When I ask "why?" or "wdyt?", answer and wait. Don't edit, run or commit |
+| **Verify, don't guess** | Don't call something fixed until you saw it work in a real run |
+| **Status answers are short** | First what needs my action, then what is pending |
+| **Answer in the language I write in** | Never answer Catalan in Spanish |
+
+They look obvious, but an agent doesn't know them until somebody writes them.
+
+{/* TODO Villoro: one or two real stories behind these rules would make this section much better. The ones in the first draft were invented, so they are not here. */}
+
+> [!tip] Write the reason next to the rule
+> "No long PR descriptions" is a rule. "No long PR descriptions, nobody reads them" also helps the agent to decide in the cases that you didn't write.
+
+## Problems and how to fix them
+
+### Installation
+
+> [!problem] the tool already has its own file
+> The first time, you probably have a `CLAUDE.md` with your own notes. A script that creates the link without looking would delete them.
+
+> [!fix] never replace a real file
+> The installer only replaces links. If it finds a real file, it shows a warning and continues. Move your notes to the repo, delete the file, and run it again.
+
+> [!problem] a deleted skill leaves a broken link
+> If you delete or rename a skill, its link stays there and points to nothing.
+
+> [!fix] remove the links that point to nothing
+> The last part of the installer does it, but only with the links to this repo. The other ones aren't yours.
+
+> [!problem] the settings can't be a link
+> The settings of Claude Code are in a JSON file where other programs also write. With a symlink, their changes would end in your repo.
+
+> [!fix] merge them
+> Save only your settings in the repo, and merge them into the file with <FancyLink linkText="jq" url="https://jqlang.org/"/>. The rest stays as it is:
+>
+> ```bash
+> settings="$HOME/.claude/settings.json"
+> merged="$(jq -s '.[0] * .[1]' "$settings" settings.base.json)"
+> cp "$settings" "$settings.bak"
+> printf '%s\n' "$merged" > "$settings"
+> ```
+
+> [!problem] a computer keeps the old rules
+> The links point to the copy of the repo in that computer. If you don't update it, the agents work with old rules, and you don't notice.
+
+> [!fix] update it with the rest of the computer
+> The script that prepares my computers also downloads the last version of this repo and runs the installer. If you don't have one, a `git pull` in a scheduled task is enough.
+
+{/* TODO Villoro: link to the workstation post here once it is published. */}
+
+### Skills with the same name
+
+> [!problem] two skills have the same name
+> Your skills are installed in every project, also in the ones that have their own. If both have a `python-style`, you can't be sure which one the agent will use.
+
+> [!fix] a prefix, and a check
+> All my skills start with `v-`: `v-python-style`, `v-writing-style`. A small script checks it in CI, together with the name and the description, because it's easy to forget.
+
+<Accordion title="The check, in code">
+
+```python
+"""Check that every skill is skills/v-<name>/SKILL.md with a valid frontmatter."""
+
+import re
+import sys
+from pathlib import Path
+
+PREFIX = "v-"
+SKILLS = Path("skills")
+FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+
+
+def check(folder):
+    path = folder / "SKILL.md"
+    match = FRONTMATTER.match(path.read_text()) if path.is_file() else None
+    if not match:
+        return [f"{folder.name}: no SKILL.md, or no frontmatter"]
+
+    fields = dict(re.findall(r"^(\w+):[ \t]*(.*)$", match.group(1), re.MULTILINE))
+    errors = []
+    if not folder.name.startswith(PREFIX):
+        errors.append(f"{folder.name}: the name must start with '{PREFIX}'")
+    if fields.get("name") != folder.name:
+        errors.append(f"{path}: the name must be '{folder.name}'")
+    if not fields.get("description"):
+        errors.append(f"{path}: missing description")
+    return errors
+
+
+errors = [e for folder in sorted(SKILLS.iterdir()) if folder.is_dir() for e in check(folder)]
+print("\n".join(errors))
+sys.exit(1 if errors else 0)
+```
+
+</Accordion>
+
+## Limitations
+
+* **A rule isn't a guarantee.** Agents forget them, mostly in long sessions. If something can be checked by a script or <FancyLink linkText="a hook" url="https://villoro.com/blog/github-hooks/" dark="true"/>, that is better than a rule.
+* **It grows.** Every correction can be a new rule, and a long file is read worse. From time to time you have to remove some.
+* **I can't measure it.** I feel that I correct less, but I don't have a number.
+
+{/* TODO Villoro: these three limits are my reading, not from the repo. Do they match your experience? */}
+
+## Conclusion
+
+The rules of a project don't say how you like to work. **One private repo with a few files does**, and you don't need to correct the same things in every project.
+
+> [!tip] How to start
+> 1. Create a private repo with one `AGENTS.md`, and link it to the tools that you use.
+> 2. Write only the three things that you corrected this week.
+> 3. The next time that you correct an agent, ask it to propose the rule.
+> 4. When something is only for one kind of task, move it to a skill, with a prefix.

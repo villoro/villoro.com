@@ -1,0 +1,71 @@
+<svg viewBox="0 0 1600 660" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, -apple-system, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Which rule wins</title>
+  <desc id="d">Personal rules are read in every repo, project rules only in theirs. When they disagree, the project wins.</desc>
+  <style>
+    .card { fill: #ffffff; }
+    .ttl, .txt { fill: #1f2333; }
+    .mut { fill: #6a6e82; }
+    .box { fill: #f3f5fb; stroke: #a6accb; }
+    .cont { fill: #fafbfe; stroke: #6a6e82; }
+    .off { fill: none; stroke: #a6accb; }
+    .b { fill: #e3ecff; stroke: #3a76ff; } .bt { fill: #1f4fbf; } .bs { fill: #3a76ff; }
+    .a { fill: #fdecc8; stroke: #d08a10; } .at { fill: #8a5200; } .as { fill: #f0a92e; }
+    .g { fill: #dcf5ea; stroke: #0f9d6b; } .gt { fill: #0b6b49; } .gs { fill: #0f9d6b; }
+    .r { fill: #fde3e0; stroke: #c2410c; } .rt { fill: #9a2f08; } .rs { fill: #d9532c; }
+    .row { fill: #d9dceb; }
+    .gln { stroke: #6a6e82; } .bln { stroke: #3a76ff; } .aln { stroke: #d08a10; } .gnl { stroke: #0f9d6b; } .rln { stroke: #c2410c; } .grid { stroke: #d9dceb; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171a2b; }
+      .ttl, .txt { fill: #e8eaf6; }
+      .mut { fill: #b4afb6; }
+      .box { fill: #23263a; stroke: #6a6e82; }
+      .cont { fill: #1d2034; stroke: #9aa0b5; }
+      .off { fill: none; stroke: #6a6e82; }
+      .b { fill: #1c2a4d; stroke: #5b8cff; } .bt { fill: #b9ceff; } .bs { fill: #5b8cff; }
+      .a { fill: #3d2e10; stroke: #e0a030; } .at { fill: #f8d694; } .as { fill: #e0a030; }
+      .g { fill: #12352a; stroke: #1fae7a; } .gt { fill: #9fe3c6; } .gs { fill: #1fae7a; }
+      .r { fill: #431d13; stroke: #ea6a3d; } .rt { fill: #ffc2ac; } .rs { fill: #ea6a3d; }
+      .row { fill: #3a3e58; }
+      .gln { stroke: #9aa0b5; } .bln { stroke: #5b8cff; } .aln { stroke: #e0a030; } .gnl { stroke: #1fae7a; } .rln { stroke: #ea6a3d; } .grid { stroke: #33374f; }
+    }
+  </style>
+  <defs>
+    <marker id="gln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#6a6e82"/></marker>
+    <marker id="bln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#3a76ff"/></marker>
+    <marker id="aln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#d08a10"/></marker>
+    <marker id="gnl" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#0f9d6b"/></marker>
+    <marker id="rln" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L10 6 L1 11 z" fill="#c2410c"/></marker>
+  </defs>
+  <!-- opaque card: as an <img> the SVG follows the OS theme, not the site's .dark class -->
+  <rect width="1600" height="660" rx="24" class="card"/>
+  <text x="800" y="66" text-anchor="middle" font-size="40" font-weight="700" class="ttl">Which rule wins</text>
+  <text x="800" y="106" text-anchor="middle" font-size="23" font-weight="400" class="mut">the order that I ask the agent to follow: the last one wins</text>
+  <rect x="60" y="180" width="460" height="150" rx="12" class="b" stroke-width="2.5"/>
+  <text x="290.0" y="238" text-anchor="middle" font-size="25" font-weight="700" class="bt">My rules</text>
+  <text x="290.0" y="266" text-anchor="middle" font-size="20" font-weight="400" class="bt">in my user folder</text>
+  <text x="290.0" y="294" text-anchor="middle" font-size="20" font-weight="400" class="bt">read in every repo</text>
+  <polyline points="522,255 567,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="570" y="180" width="460" height="150" rx="12" class="a" stroke-width="2.5"/>
+  <text x="800.0" y="238" text-anchor="middle" font-size="25" font-weight="700" class="at">The rules of the project</text>
+  <text x="800.0" y="266" text-anchor="middle" font-size="20" font-weight="400" class="at">in its repo</text>
+  <text x="800.0" y="294" text-anchor="middle" font-size="20" font-weight="400" class="at">everybody who clones it</text>
+  <polyline points="1032,255 1077,255" fill="none" class="gln" stroke-width="2.5" marker-end="url(#gln)"/>
+  <rect x="1080" y="180" width="460" height="150" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1310.0" y="238" text-anchor="middle" font-size="25" font-weight="700" class="gt">What I ask now</text>
+  <text x="1310.0" y="266" text-anchor="middle" font-size="20" font-weight="400" class="gt">in the chat</text>
+  <text x="1310.0" y="294" text-anchor="middle" font-size="20" font-weight="400" class="gt">only this session</text>
+  <text x="60" y="415" text-anchor="start" font-size="25" font-weight="700" class="txt">An example</text>
+  <rect x="60" y="440" width="460" height="130" rx="12" class="b" stroke-width="2.5"/>
+  <text x="290.0" y="487" text-anchor="middle" font-size="22" font-weight="700" class="bt">Mine</text>
+  <text x="290.0" y="515" text-anchor="middle" font-size="20" font-weight="400" class="bt">PRs merged with squash</text>
+  <text x="290.0" y="543" text-anchor="middle" font-size="20" font-weight="400" class="bt">status answers are short</text>
+  <rect x="570" y="440" width="460" height="130" rx="12" class="a" stroke-width="2.5"/>
+  <text x="800.0" y="501" text-anchor="middle" font-size="22" font-weight="700" class="at">This project</text>
+  <text x="800.0" y="529" text-anchor="middle" font-size="20" font-weight="400" class="at">don't merge, somebody reviews</text>
+  <rect x="1080" y="440" width="460" height="130" rx="12" class="g" stroke-width="2.5"/>
+  <text x="1310.0" y="487" text-anchor="middle" font-size="22" font-weight="700" class="gt">Result</text>
+  <text x="1310.0" y="515" text-anchor="middle" font-size="20" font-weight="400" class="gt">doesn't merge</text>
+  <text x="1310.0" y="543" text-anchor="middle" font-size="20" font-weight="400" class="gt">and the answer is short</text>
+  <text x="545" y="512" text-anchor="middle" font-size="28" font-weight="700" class="mut">+</text>
+  <text x="1055" y="512" text-anchor="middle" font-size="28" font-weight="700" class="mut">=</text>
+</svg>
